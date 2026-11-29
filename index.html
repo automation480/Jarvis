@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050b14">
+<title>Croquette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050b14;
+    --bg2: #081424;
+    --panel: rgba(10, 28, 48, 0.55);
+    --line: rgba(90, 200, 255, 0.22);
+    --line-strong: rgba(90, 200, 255, 0.55);
+    --cyan: #5fd4ff;
+    --cyan-soft: #9be6ff;
+    --amber: #ffb347;
+    --rose: #ff6b8b;
+    --green: #5dffa8;
+    --text: #d8f3ff;
+    --muted: #6f93ab;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background:
+      radial-gradient(ellipse at 50% 40%, #0b2340 0%, var(--bg) 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: "Rajdhani", system-ui, sans-serif;
+    font-size: 16px;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* fine grid in the background */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(rgba(95,212,255,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(95,212,255,.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
+  }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+  /* ---------- layout ---------- */
+  .app {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: 16px;
+    gap: 16px;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 10px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand h1 { font-size: 26px; font-weight: 700; letter-spacing: .32em; color: var(--cyan-soft); }
+  .brand span { font-size: 12px; color: var(--muted); letter-spacing: .2em; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; letter-spacing: .15em; text-transform: uppercase;
+    padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px;
+    background: rgba(5, 20, 36, .6);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .clock-top { font-size: 15px; color: var(--muted); }
+
+  main {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) minmax(320px, 1.6fr) minmax(240px, 1fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+  .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+  /* ---------- panels ---------- */
+  .panel {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 14px 16px 16px;
+    backdrop-filter: blur(6px);
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  }
+  .panel::before, .panel::after {
+    content: ""; position: absolute; width: 14px; height: 14px; border-color: var(--cyan);
+    border-style: solid; opacity: .8;
+  }
+  .panel::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+  .panel::after  { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+  .panel h2 {
+    font-size: 13px; font-weight: 600; letter-spacing: .25em; text-transform: uppercase;
+    color: var(--cyan); margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .panel h2 small { color: var(--muted); font-weight: 500; letter-spacing: .1em; }
+
+  .big-time { font-size: 48px; font-weight: 600; line-height: 1; color: var(--cyan-soft); text-shadow: 0 0 18px rgba(95,212,255,.35); }
+  .sub { color: var(--muted); font-size: 15px; margin-top: 4px; text-transform: capitalize; }
+
+  .weather { display: flex; align-items: center; gap: 14px; }
+  .weather .temp { font-size: 40px; font-weight: 600; color: var(--amber); }
+  .weather .desc { color: var(--text); font-size: 16px; }
+  .weather .meta { color: var(--muted); font-size: 13px; }
+
+  .tasks { list-style: none; display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow-y: auto; }
+  .tasks li {
+    display: flex; align-items: center; gap: 10px; font-size: 16px;
+    padding: 6px 8px; border-left: 2px solid var(--line-strong); background: rgba(95,212,255,.04);
+  }
+  .tasks li.done span { text-decoration: line-through; color: var(--muted); }
+  .tasks button.check {
+    width: 18px; height: 18px; border: 1px solid var(--cyan); background: transparent; cursor: pointer; flex: none;
+  }
+  .tasks li.done button.check { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+  .tasks button.del { margin-left: auto; background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 18px; }
+  .task-add { display: flex; gap: 6px; margin-top: 10px; }
+  .task-add input {
+    flex: 1; min-width: 0; background: rgba(0,0,0,.25); border: 1px solid var(--line); color: var(--text);
+    padding: 6px 8px; font-family: inherit; font-size: 15px;
+  }
+  .btn {
+    background: rgba(95,212,255,.1); border: 1px solid var(--line-strong); color: var(--cyan-soft);
+    padding: 6px 12px; font-family: inherit; font-size: 14px; letter-spacing: .1em; cursor: pointer;
+  }
+  .btn:hover { background: rgba(95,212,255,.2); }
+
+  .project { padding: 8px 0; border-bottom: 1px dashed var(--line); }
+  .project:last-child { border-bottom: 0; }
+  .project .row { display: flex; justify-content: space-between; font-size: 16px; }
+  .project .tag { font-size: 12px; color: var(--amber); letter-spacing: .15em; text-transform: uppercase; }
+  .bar { height: 4px; background: rgba(95,212,255,.12); margin-top: 6px; position: relative; overflow: hidden; }
+  .bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--cyan), var(--cyan-soft)); box-shadow: 0 0 8px var(--cyan); }
+
+  .sys { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sys div { font-size: 13px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+  .sys b { display: block; font-size: 20px; color: var(--text); font-weight: 600; letter-spacing: 0; text-transform: none; }
+
+  .log { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; font-size: 15px; }
+  .log .msg { padding: 6px 10px; border-left: 2px solid var(--line-strong); background: rgba(95,212,255,.04); }
+  .log .msg.me { border-color: var(--amber); }
+  .log .who { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+
+
+  .hint { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .agenda, .mails { list-style: none; display: flex; flex-direction: column; gap: 6px; max-height: 230px; overflow-y: auto; }
+  .agenda li { display: grid; grid-template-columns: 62px 1fr auto; gap: 10px; align-items: center; padding: 6px 8px; border-left: 2px solid var(--amber); background: rgba(255,179,71,.05); }
+  .agenda .when { font-size: 12px; color: var(--amber); line-height: 1.2; text-transform: uppercase; letter-spacing: .05em; }
+  .agenda .when b { display: block; font-size: 18px; color: var(--text); letter-spacing: 0; }
+  .agenda .bell { font-size: 12px; color: var(--muted); }
+  .agenda button.del, .tasks button.del { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 18px; }
+  .mails li { padding: 6px 8px; border-left: 2px solid var(--line-strong); background: rgba(95,212,255,.04); }
+  .mails li .top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
+  .mails li .subj { font-size: 16px; }
+  .prio { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; padding: 0 6px; border: 1px solid; }
+  .prio.p1 { color: var(--rose); } .prio.p2 { color: var(--amber); } .prio.p3 { color: var(--muted); }
+  .brief { font-size: 16px; line-height: 1.45; }
+  .brief p + p { margin-top: 6px; }
+
+  /* ---------- center core ---------- */
+  .core {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 460px;
+  }
+  #orb { width: 100%; max-width: 560px; aspect-ratio: 1 / 1; display: block; }
+  .core-label {
+    margin-top: -6px; text-align: center; min-height: 48px;
+  }
+  .core-label .state { font-size: 13px; letter-spacing: .4em; color: var(--cyan); text-transform: uppercase; }
+  .core-label .said { font-size: 18px; color: var(--text); margin-top: 6px; max-width: 520px; }
+
+  /* ---------- bottom bar ---------- */
+  .dock {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    border-top: 1px solid var(--line); padding-top: 14px;
+  }
+  .mic {
+    width: 68px; height: 68px; border-radius: 50%; flex: none;
+    border: 2px solid var(--cyan); background: radial-gradient(circle, rgba(95,212,255,.25), rgba(5,20,36,.9));
+    color: var(--cyan-soft); cursor: pointer; display: grid; place-items: center;
+    box-shadow: 0 0 20px rgba(95,212,255,.35), inset 0 0 14px rgba(95,212,255,.25);
+    transition: transform .15s;
+  }
+  .mic:active { transform: scale(.94); }
+  .mic.on { border-color: var(--rose); color: #fff; box-shadow: 0 0 28px rgba(255,107,139,.6); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 44px rgba(255,107,139,.8); } }
+  .mic svg { width: 28px; height: 28px; }
+  .say {
+    flex: 1; max-width: 520px; display: flex; gap: 8px;
+  }
+  .say input {
+    flex: 1; min-width: 0; background: rgba(0,0,0,.3); border: 1px solid var(--line); color: var(--text);
+    padding: 12px 14px; font-family: inherit; font-size: 17px;
+  }
+  .say input:focus, .task-add input:focus { outline: 1px solid var(--cyan); }
+
+  /* ---------- phone ---------- */
+  @media (max-width: 960px) {
+    main { grid-template-columns: 1fr; }
+    .core { order: -1; min-height: auto; }
+    #orb { max-width: 380px; }
+    .col.left, .col.right { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  }
+  @media (max-width: 620px) {
+    .app { padding: 12px 16px 96px; }
+    .col.left, .col.right { grid-template-columns: 1fr; }
+    .brand span, .clock-top { display: none; }
+    .dock {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(5, 11, 20, .92); backdrop-filter: blur(8px);
+    }
+    .mic { width: 58px; height: 58px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><h1>CROQUETTE</h1><span>ASSISTANTE PERSONNELLE</span></div>
+    <div class="clock-top mono" id="clockTop">--:--:--</div>
+    <div class="status-pill"><i class="dot" id="statusDot"></i><span id="statusText">En ligne</span></div>
+  </header>
+
+  <main>
+    <section class="col left">
+      <div class="panel">
+        <h2>Aujourd'hui <small id="wxCity">Montréal</small></h2>
+        <div class="big-time mono" id="bigTime">--:--</div>
+        <div class="sub" id="bigDate">—</div>
+        <div class="weather" style="margin-top:12px">
+          <div class="temp mono" id="wxTemp">--°</div>
+          <div>
+            <div class="desc" id="wxDesc">Chargement…</div>
+            <div class="meta" id="wxMeta">&nbsp;</div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Agenda <small id="agCount">0</small></h2>
+        <ul class="agenda" id="agenda"></ul>
+        <div class="hint">Dis « rendez-vous chez le coiffeur le 4 décembre à 19h ».</div>
+      </div>
+      <div class="panel">
+        <h2>Tâches <small id="taskCount">0</small></h2>
+        <ul class="tasks" id="tasks"></ul>
+        <form class="task-add" id="taskForm">
+          <input id="taskInput" placeholder="Nouvelle tâche…" autocomplete="off">
+          <button class="btn" type="submit">+</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="core">
+      <canvas id="orb" aria-label="Croquette"></canvas>
+      <div class="core-label">
+        <div class="state" id="stateLabel">En veille</div>
+        <div class="said" id="said">Touche le micro et parle-moi.</div>
+      </div>
+    </section>
+
+    <section class="col right">
+      <div class="panel">
+        <h2>Résumé du matin <small id="briefTime">7 h 30</small></h2>
+        <div class="brief" id="brief"></div>
+        <button class="btn" id="briefBtn" style="margin-top:10px">Lis-moi ma journée</button>
+      </div>
+      <div class="panel">
+        <h2>Courriels importants <small>Pas branché</small></h2>
+        <ul class="mails" id="mails"></ul>
+        <div class="hint">Exemples. Les vrais courriels viendront quand ta boîte sera connectée.</div>
+      </div>
+      <div class="panel">
+        <h2>Projets <small>Bientôt branchés</small></h2>
+        <div class="project">
+          <div class="row"><span>Dropshipping</span><span class="tag">À connecter</span></div>
+          <div class="bar"><i style="width:35%"></i></div>
+        </div>
+        <div class="project">
+          <div class="row"><span>Prospection</span><span class="tag">À connecter</span></div>
+          <div class="bar"><i style="width:20%"></i></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="dock">
+    <button class="mic" id="micBtn" aria-label="Parler à Croquette">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+    <form class="say" id="sayForm">
+      <input id="sayInput" placeholder="Ou écris-lui ici…" autocomplete="off">
+      <button class="btn" type="submit">Envoyer</button>
+    </form>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+
+  /* =========================================================
+     STATE — idle | listening | thinking | speaking
+     ========================================================= */
+  const COLORS = {
+    idle:      [95, 212, 255],
+    listening: [255, 107, 139],
+    thinking:  [180, 140, 255],
+    speaking:  [255, 179, 71],
+  };
+  const LABELS = { idle: "En veille", listening: "J'écoute…", thinking: "Je réfléchis…", speaking: "Croquette parle" };
+  let state = "idle";
+  let level = 0;          // smoothed 0..1 energy driving the orb
+  let targetLevel = 0;
+  let speakBoost = 0;     // bumps on each spoken word
+  const bands = new Float32Array(64); // circular equalizer values
+
+  function setState(s) {
+    state = s;
+    $("stateLabel").textContent = LABELS[s];
+    $("stateLabel").style.color = `rgb(${COLORS[s].join(",")})`;
+    $("micBtn").classList.toggle("on", s === "listening");
+  }
+
+  /* =========================================================
+     ORB — canvas animation
+     ========================================================= */
+  const cv = $("orb");
+  const ctx = cv.getContext("2d");
+  let W = 0, DPR = 1;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    const r = cv.getBoundingClientRect();
+    W = r.width;
+    cv.width = W * DPR; cv.height = W * DPR;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  // points on a sphere (fibonacci spiral)
+  const N = 520;
+  const pts = [];
+  for (let i = 0; i < N; i++) {
+    const y = 1 - (i / (N - 1)) * 2;
+    const r = Math.sqrt(1 - y * y);
+    const th = i * Math.PI * (3 - Math.sqrt(5));
+    pts.push({ x: Math.cos(th) * r, y, z: Math.sin(th) * r, seed: Math.random() * 6.28 });
+  }
+
+  let col = [...COLORS.idle];
+  let t0 = performance.now();
+
+  function rgba(c, a) { return `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`; }
+
+  function draw(now) {
+    const t = (now - t0) / 1000;
+    // ease color toward current state color
+    const tc = COLORS[state];
+    for (let i = 0; i < 3; i++) col[i] += (tc[i] - col[i]) * 0.06;
+
+    // energy: idle breathing / live input / speech envelope
+    if (state === "idle") targetLevel = 0.08 + Math.sin(t * 1.3) * 0.04;
+    if (state === "thinking") targetLevel = 0.2 + Math.sin(t * 6) * 0.08;
+    if (state === "speaking") {
+      speakBoost *= 0.9;
+      targetLevel = 0.35 + speakBoost + Math.abs(Math.sin(t * 9) * Math.sin(t * 3.7)) * 0.35;
+    }
+    level += (targetLevel - level) * 0.18;
+
+    // fill bands when we don't have real mic data
+    if (state !== "listening" || !analyser) {
+      for (let i = 0; i < bands.length; i++) {
+        const v = level * (0.5 + 0.5 * Math.sin(t * 5 + i * 0.7) * Math.sin(t * 2.3 + i * 0.31));
+        bands[i] += (v - bands[i]) * 0.25;
+      }
+    }
+
+    const S = W * DPR, c = S / 2;
+    const R = S * 0.2;
+    ctx.clearRect(0, 0, S, S);
+    ctx.save();
+    ctx.translate(c, c);
+
+    // ---- outer glow
+    const g = ctx.createRadialGradient(0, 0, R * 0.2, 0, 0, R * 2.4);
+    g.addColorStop(0, rgba(col, 0.28 + level * 0.3));
+    g.addColorStop(0.45, rgba(col, 0.06));
+    g.addColorStop(1, rgba(col, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, R * 2.4, 0, Math.PI * 2); ctx.fill();
+
+    // ---- rotating rings
+    ctx.lineCap = "round";
+    const ring = (rad, width, alpha, segs, gap, speed, dir = 1) => {
+      ctx.strokeStyle = rgba(col, alpha);
+      ctx.lineWidth = width * DPR;
+      const step = (Math.PI * 2) / segs;
+      const rot = t * speed * dir;
+      for (let i = 0; i < segs; i++) {
+        ctx.beginPath();
+        ctx.arc(0, 0, rad, rot + i * step, rot + i * step + step * (1 - gap));
+        ctx.stroke();
+      }
+    };
+    ring(R * 1.55, 2,   0.55, 3,  0.18, 0.25);
+    ring(R * 1.72, 1,   0.35, 48, 0.55, 0.12, -1);
+    ring(R * 2.05, 1.5, 0.45, 6,  0.6,  0.18);
+    ring(R * 2.2,  1,   0.2,  1,  0,    0);
+
+    // tick marks on the outermost ring
+    ctx.strokeStyle = rgba(col, 0.5);
+    ctx.lineWidth = 1 * DPR;
+    for (let i = 0; i < 120; i++) {
+      const a = (i / 120) * Math.PI * 2 - t * 0.05;
+      const long = i % 10 === 0;
+      const r1 = R * 2.2, r2 = R * (long ? 2.3 : 2.25);
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+      ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+      ctx.stroke();
+    }
+
+    // thinking arc
+    if (state === "thinking") {
+      ctx.strokeStyle = rgba(col, 0.9);
+      ctx.lineWidth = 3 * DPR;
+      ctx.beginPath();
+      ctx.arc(0, 0, R * 1.88, t * 4, t * 4 + 1.2);
+      ctx.stroke();
+    }
+
+    // ---- circular equalizer
+    const nb = bands.length;
+    for (let i = 0; i < nb * 2; i++) {
+      const v = bands[i % nb];
+      const a = (i / (nb * 2)) * Math.PI * 2 - Math.PI / 2;
+      const r1 = R * 1.22, r2 = r1 + R * (0.04 + v * 0.5);
+      ctx.strokeStyle = rgba(col, 0.35 + v * 0.6);
+      ctx.lineWidth = 2.2 * DPR;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+      ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+      ctx.stroke();
+    }
+
+    // ---- particle sphere
+    const ry = t * 0.35, rx = 0.35 + Math.sin(t * 0.2) * 0.15;
+    const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
+    for (const p of pts) {
+      let x = p.x * cy - p.z * sy;
+      let z = p.x * sy + p.z * cy;
+      let y = p.y * cx - z * sx;
+      z = p.y * sx + z * cx;
+      const wob = 1 + level * 0.35 * Math.sin(t * 6 + p.seed + p.y * 4);
+      const rr = R * 0.95 * wob;
+      const depth = (z + 1) / 2; // 0 back .. 1 front
+      const size = (0.6 + depth * 1.6) * DPR;
+      ctx.fillStyle = rgba(col, 0.15 + depth * 0.75);
+      ctx.fillRect(x * rr - size / 2, y * rr - size / 2, size, size);
+    }
+
+    // ---- bright core
+    const cr = R * (0.32 + level * 0.25);
+    const g2 = ctx.createRadialGradient(0, 0, 0, 0, 0, cr);
+    g2.addColorStop(0, "rgba(255,255,255,0.95)");
+    g2.addColorStop(0.35, rgba(col, 0.8));
+    g2.addColorStop(1, rgba(col, 0));
+    ctx.fillStyle = g2;
+    ctx.beginPath(); ctx.arc(0, 0, cr, 0, Math.PI * 2); ctx.fill();
+
+    ctx.restore();
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+
+  /* =========================================================
+     MICROPHONE — levels + speech recognition
+     ========================================================= */
+  let analyser = null, freq = null, micStream = null;
+  async function startMeter() {
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const src = ac.createMediaStreamSource(micStream);
+      analyser = ac.createAnalyser();
+      analyser.fftSize = 256;
+      freq = new Uint8Array(analyser.frequencyBinCount);
+      src.connect(analyser);
+      const pump = () => {
+        if (!analyser) return;
+        analyser.getByteFrequencyData(freq);
+        let sum = 0;
+        for (let i = 0; i < bands.length; i++) {
+          const v = freq[Math.floor(i * 0.8) + 2] / 255;
+          bands[i] += (v - bands[i]) * 0.4;
+          sum += v;
+        }
+        if (state === "listening") targetLevel = Math.min(1, (sum / bands.length) * 1.6);
+        requestAnimationFrame(pump);
+      };
+      pump();
+    } catch (e) { /* level meter is optional */ }
+  }
+  function stopMeter() {
+    if (micStream) micStream.getTracks().forEach((tr) => tr.stop());
+    micStream = null; analyser = null;
+  }
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  if (SR) {
+    rec = new SR();
+    rec.lang = "fr-CA";
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.onresult = (e) => {
+      let txt = "";
+      for (const r of e.results) txt += r[0].transcript;
+      $("said").textContent = txt;
+      if (e.results[e.results.length - 1].isFinal) handleUser(txt);
+    };
+    rec.onend = () => { stopMeter(); if (state === "listening") setState("idle"); };
+    rec.onerror = (e) => {
+      stopMeter();
+      setState("idle");
+      $("said").textContent = e.error === "not-allowed"
+        ? "J'ai besoin de la permission du micro."
+        : "Je t'ai pas bien entendu. Réessaie ?";
+    };
+  } else {
+    /* voice input unavailable: typing still works */
+  }
+
+  $("micBtn").addEventListener("click", () => {
+    if (!rec) { $("said").textContent = "Ton navigateur ne permet pas la voix. Écris-moi en bas !"; $("sayInput").focus(); return; }
+    if (state === "listening") { rec.stop(); return; }
+    speechSynthesis.cancel();
+    setState("listening");
+    $("said").textContent = "…";
+    startMeter();
+    try { rec.start(); } catch (e) {}
+  });
+
+  $("sayForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = $("sayInput").value.trim();
+    if (!v) return;
+    $("sayInput").value = "";
+    handleUser(v);
+  });
+
+  /* =========================================================
+     VOICE — speech synthesis
+     ========================================================= */
+  let voice = null;
+  function pickVoice() {
+    const vs = speechSynthesis.getVoices();
+    voice = vs.find((v) => v.lang === "fr-CA") || vs.find((v) => v.lang.startsWith("fr")) || null;
+  }
+  if ("speechSynthesis" in window) {
+    pickVoice();
+    speechSynthesis.onvoiceschanged = pickVoice;
+  }
+
+  function speak(text) {
+    $("said").textContent = text;
+    addLog("Croquette", text, false);
+    if (!("speechSynthesis" in window)) { setState("speaking"); setTimeout(() => setState("idle"), 600 + text.length * 55); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "fr-CA";
+    if (voice) u.voice = voice;
+    u.rate = 1.02; u.pitch = 1.1;
+    u.onstart = () => setState("speaking");
+    u.onboundary = () => { speakBoost = 0.35; };
+    u.onend = () => setState("idle");
+    u.onerror = () => setState("idle");
+    setState("speaking");
+    speechSynthesis.speak(u);
+    // safety: some browsers never fire onend
+    setTimeout(() => { if (state === "speaking" && !speechSynthesis.speaking) setState("idle"); }, 1500 + text.length * 90);
+  }
+
+  /* =========================================================
+     BRAIN — simple local replies (placeholder for a real AI)
+     ========================================================= */
+  let exchanges = 0;
+  const jokes = [
+    "Pourquoi les plongeurs plongent-ils toujours vers l'arrière ? Parce que sinon, ils tombent dans le bateau.",
+    "Qu'est-ce qu'un canif ? Un petit fien.",
+    "J'ai essayé de faire une blague sur le wifi, mais j'ai pas eu de connexion avec le public.",
+  ];
+  function reply(raw) {
+    const q = raw.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    const now = new Date();
+    let m;
+    if ((m = raw.match(/ajoute(?:r)?(?: une)? (?:tache|tâche)\s*:?\s*(.+)/i))) {
+      addTask(m[1].replace(/[.!?]$/, ""));
+      return `C'est noté : ${m[1]}.`;
+    }
+    if (/rendez.vous|rdv|rappel|agenda/.test(q) && /\d|demain|aujourd/.test(q)) {
+      const ev = parseEvent(raw);
+      if (ev) {
+        addEvent(ev);
+        askNotify();
+        return `C'est fait : ${ev.title}, ${fmtWhen(ev.at)}. Je te fais un rappel une heure avant.`;
+      }
+      return "J'ai pas compris la date. Essaie : rendez-vous chez le coiffeur le 4 décembre à 19 h.";
+    }
+    if (/ma journee|aujourd.hui|resume|quoi faire/.test(q)) return briefText();
+    if (/courriel|email|mail/.test(q)) return mailText();
+    if (/heure/.test(q)) return `Il est ${now.toLocaleTimeString("fr-CA", { hour: "numeric", minute: "2-digit" })}.`;
+    if (/date|quel jour|on est quel/.test(q)) return `On est le ${now.toLocaleDateString("fr-CA", { weekday: "long", day: "numeric", month: "long" })}.`;
+    if (/meteo|temps qu.il fait|temperature|froid|chaud/.test(q)) return $("wxTemp").textContent !== "--°"
+      ? `Il fait ${$("wxTemp").textContent} à ${$("wxCity").textContent}, ${$("wxDesc").textContent.toLowerCase()}.`
+      : "Je n'arrive pas à lire la météo pour l'instant.";
+    if (/tache|a faire|liste/.test(q)) {
+      const open = tasks.filter((x) => !x.done);
+      return open.length ? `Tu as ${open.length} tâche${open.length > 1 ? "s" : ""} : ${open.map((x) => x.t).join(", ")}.` : "Ta liste est vide. Belle journée !";
+    }
+    if (/blague|drole/.test(q)) return jokes[Math.floor(Math.random() * jokes.length)];
+    if (/merci/.test(q)) return "Avec plaisir, Louis !";
+    if (/qui es.tu|t.es qui|ton nom/.test(q)) return "Je suis Croquette, ton assistante personnelle. Je commence à peine, mais j'apprends vite.";
+    if (/bonjour|salut|allo|hey|bonsoir/.test(q)) return now.getHours() < 12 ? "Bon matin Louis ! Qu'est-ce que je peux faire pour toi ?" : "Salut Louis ! Qu'est-ce que je peux faire pour toi ?";
+    return "Je ne sais pas encore faire ça. Pour l'instant je connais l'heure, la météo, ton agenda, tes tâches, ta journée et quelques blagues.";
+  }
+  function handleUser(text) {
+    addLog("Toi", text, true);
+    exchanges++;
+    setState("thinking");
+    setTimeout(() => speak(reply(text)), 700);
+  }
+
+  const history = [];
+  function addLog(who, text, me) {
+    const d = document.createElement("div");
+    d.className = "msg" + (me ? " me" : "");
+    d.innerHTML = `<div class="who"></div><div class="txt"></div>`;
+    d.querySelector(".who").textContent = who;
+    d.querySelector(".txt").textContent = text;
+    history.push({ who, text });
+  }
+
+  /* =========================================================
+     TASKS — saved in this browser
+     ========================================================= */
+  let tasks = [];
+  try { tasks = JSON.parse(localStorage.getItem("croquette.tasks")) || []; } catch (e) {}
+  if (!tasks.length) tasks = [{ t: "Connecter mon agenda", done: false }, { t: "Choisir la voix de Croquette", done: false }];
+  function saveTasks() { try { localStorage.setItem("croquette.tasks", JSON.stringify(tasks)); } catch (e) {} }
+  function renderTasks() {
+    const ul = $("tasks");
+    ul.innerHTML = "";
+    tasks.forEach((x, i) => {
+      const li = document.createElement("li");
+      if (x.done) li.className = "done";
+      li.innerHTML = `<button class="check" aria-label="Fait"></button><span></span><button class="del" aria-label="Supprimer">×</button>`;
+      li.querySelector("span").textContent = x.t;
+      li.querySelector(".check").onclick = () => { x.done = !x.done; saveTasks(); renderTasks(); };
+      li.querySelector(".del").onclick = () => { tasks.splice(i, 1); saveTasks(); renderTasks(); };
+      ul.appendChild(li);
+    });
+    $("taskCount").textContent = tasks.filter((x) => !x.done).length + " à faire";
+  }
+  function addTask(t) { tasks.push({ t, done: false }); saveTasks(); renderTasks(); if ($("brief")) renderBrief(); }
+  $("taskForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = $("taskInput").value.trim();
+    if (v) { addTask(v); $("taskInput").value = ""; }
+  });
+  renderTasks();
+
+  /* =========================================================
+     AGENDA + REMINDERS — saved in this browser for now
+     ========================================================= */
+  const MONTHS = ["janvier","fevrier","mars","avril","mai","juin","juillet","aout","septembre","octobre","novembre","decembre"];
+  const strip = (x) => x.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  function parseEvent(raw) {
+    const q = strip(raw);
+    const now = new Date();
+    let d = null;
+    let m = q.match(/(\d{1,2})(?:er)?\s+(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)/);
+    if (m) {
+      d = new Date(now.getFullYear(), MONTHS.indexOf(m[2]), +m[1]);
+      if (d < new Date(now.getFullYear(), now.getMonth(), now.getDate())) d.setFullYear(d.getFullYear() + 1);
+    } else if (/apres.demain/.test(q)) { d = new Date(now); d.setDate(d.getDate() + 2); }
+    else if (/demain/.test(q)) { d = new Date(now); d.setDate(d.getDate() + 1); }
+    else if (/aujourd/.test(q)) { d = new Date(now); }
+    if (!d) return null;
+    const tm = q.match(/(\d{1,2})\s*(?:h|heures?|:)\s*(\d{2})?/);
+    d.setHours(tm ? +tm[1] : 9, tm && tm[2] ? +tm[2] : 0, 0, 0);
+    // title: what's after "rendez-vous" up to the date
+    let title = raw.replace(/.*?(rendez[- ]vous|rdv|rappel)\s*/i, "")
+      .replace(/\s*(le\s+\d|pour le\s+\d|demain|après-demain|apres-demain|aujourd'hui|à\s*\d|a\s*\d|\d{1,2}\s*(h|:)).*$/i, "")
+      .replace(/^(pour|de)\s+(aller\s+)?/i, "").trim();
+    if (!title) title = "Rendez-vous";
+    title = title.charAt(0).toUpperCase() + title.slice(1);
+    return { title, at: d.getTime(), r60: false, r0: false };
+  }
+  function fmtWhen(t) {
+    const d = new Date(t);
+    return d.toLocaleDateString("fr-CA", { weekday: "long", day: "numeric", month: "long" }) + " à " +
+      d.toLocaleTimeString("fr-CA", { hour: "numeric", minute: "2-digit" });
+  }
+  let events = [];
+  try { events = JSON.parse(localStorage.getItem("croquette.events")) || []; } catch (e) {}
+  if (!events.length) {
+    const ex = new Date(); ex.setDate(ex.getDate() + 1); ex.setHours(10, 0, 0, 0);
+    events = [{ title: "Exemple : appel fournisseur", at: ex.getTime(), r60: false, r0: false }];
+  }
+  function saveEvents() { try { localStorage.setItem("croquette.events", JSON.stringify(events)); } catch (e) {} }
+  function addEvent(ev) { events.push(ev); events.sort((a, b) => a.at - b.at); saveEvents(); renderAgenda(); }
+  function renderAgenda() {
+    const ul = $("agenda"); ul.innerHTML = "";
+    const upcoming = events.filter((e) => e.at > Date.now() - 3600e3);
+    upcoming.forEach((ev) => {
+      const d = new Date(ev.at);
+      const li = document.createElement("li");
+      li.innerHTML = `<div class="when"></div><div><div class="t"></div><div class="bell">Rappel 1 h avant</div></div><button class="del" aria-label="Supprimer">×</button>`;
+      li.querySelector(".when").innerHTML = `${d.toLocaleDateString("fr-CA", { month: "short" })}<b>${d.getDate()}</b>`;
+      li.querySelector(".t").textContent = ev.title + " · " + d.toLocaleTimeString("fr-CA", { hour: "numeric", minute: "2-digit" });
+      li.querySelector(".del").onclick = () => { events.splice(events.indexOf(ev), 1); saveEvents(); renderAgenda(); };
+      ul.appendChild(li);
+    });
+    if (!upcoming.length) ul.innerHTML = `<li style="grid-template-columns:1fr"><span class="hint" style="margin:0">Rien de prévu.</span></li>`;
+    $("agCount").textContent = upcoming.length + " à venir";
+  }
+  function askNotify() { try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (e) {} }
+  function notify(text) {
+    try { if ("Notification" in window && Notification.permission === "granted") new Notification("Croquette", { body: text }); } catch (e) {}
+    speak(text);
+  }
+  function checkReminders(now) {
+    const t = now.getTime();
+    let changed = false;
+    for (const ev of events) {
+      if (!ev.r60 && t >= ev.at - 3600e3 && t < ev.at) { ev.r60 = true; changed = true; notify(`Petit rappel : ${ev.title} dans une heure.`); }
+      if (!ev.r0 && t >= ev.at && t < ev.at + 600e3) { ev.r0 = true; changed = true; notify(`C'est l'heure : ${ev.title}.`); }
+    }
+    if (changed) { saveEvents(); renderAgenda(); }
+  }
+  renderAgenda();
+
+  /* =========================================================
+     EMAILS — sample data until a mailbox is connected
+     ========================================================= */
+  const mails = [
+    { from: "Banque", subj: "Paiement à confirmer avant vendredi", p: 1 },
+    { from: "Fournisseur", subj: "Retard de livraison sur ta commande", p: 1 },
+    { from: "Client potentiel", subj: "Re : ta proposition", p: 2 },
+    { from: "Infolettre", subj: "Les tendances de la semaine", p: 3 },
+  ].sort((a, b) => a.p - b.p);
+  const PRIO = { 1: "Urgent", 2: "Important", 3: "Peut attendre" };
+  (function renderMails() {
+    const ul = $("mails");
+    mails.forEach((m) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<div class="top"><span class="from"></span><span class="prio p${m.p}">${PRIO[m.p]}</span></div><div class="subj"></div>`;
+      li.querySelector(".from").textContent = m.from;
+      li.querySelector(".subj").textContent = m.subj;
+      ul.appendChild(li);
+    });
+  })();
+  function mailText() {
+    const imp = mails.filter((m) => m.p < 3);
+    return `Ce sont des exemples pour l'instant. Tu aurais ${imp.length} courriels importants. ` +
+      imp.map((m, i) => `${i + 1}, ${m.from} : ${m.subj}.`).join(" ");
+  }
+
+  /* =========================================================
+     MORNING BRIEF — read automatically at a fixed time
+     ========================================================= */
+  const BRIEF_H = 7, BRIEF_M = 30;
+  function briefText() {
+    const now = new Date();
+    const end = new Date(now); end.setHours(23, 59, 59, 999);
+    const today = events.filter((e) => e.at >= now.getTime() - 3600e3 && e.at <= end.getTime());
+    const open = tasks.filter((x) => !x.done);
+    const parts = [];
+    parts.push(`On est ${now.toLocaleDateString("fr-CA", { weekday: "long", day: "numeric", month: "long" })}.`);
+    if ($("wxTemp").textContent !== "--°") parts.push(`Il fait ${$("wxTemp").textContent}, ${$("wxDesc").textContent.toLowerCase()}.`);
+    parts.push(today.length ? `Aujourd'hui tu as ${today.map((e) => e.title + " à " + new Date(e.at).toLocaleTimeString("fr-CA", { hour: "numeric", minute: "2-digit" })).join(", ")}.` : "Rien à l'agenda aujourd'hui.");
+    parts.push(open.length ? `Tâches : ${open.map((x) => x.t).join(", ")}.` : "Aucune tâche en attente.");
+    const urgent = mails.filter((m) => m.p === 1).length;
+    if (urgent) parts.push(`Et ${urgent} courriel${urgent > 1 ? "s" : ""} urgent${urgent > 1 ? "s" : ""}.`);
+    return parts.join(" ");
+  }
+  function renderBrief() {
+    $("brief").innerHTML = "";
+    briefText().split(/(?<=\.)\s+/).forEach((line) => {
+      const p = document.createElement("p"); p.textContent = line; $("brief").appendChild(p);
+    });
+  }
+  function checkBrief(now) {
+    if (now.getSeconds() === 0) renderBrief();
+    const key = now.toDateString();
+    let last = null; try { last = localStorage.getItem("croquette.brief"); } catch (e) {}
+    if (last !== key && now.getHours() === BRIEF_H && now.getMinutes() === BRIEF_M) {
+      try { localStorage.setItem("croquette.brief", key); } catch (e) {}
+      notify(briefText());
+    }
+  }
+  $("briefBtn").addEventListener("click", () => { setState("thinking"); setTimeout(() => speak(briefText()), 500); });
+
+  /* =========================================================
+     CLOCK + SESSION
+     ========================================================= */
+  const started = Date.now();
+  function tick() {
+    const n = new Date();
+    $("bigTime").textContent = n.toLocaleTimeString("fr-CA", { hour: "2-digit", minute: "2-digit" });
+    $("clockTop").textContent = n.toLocaleTimeString("fr-CA");
+    $("bigDate").textContent = n.toLocaleDateString("fr-CA", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    checkReminders(n);
+    checkBrief(n);
+  }
+  tick(); renderBrief(); setInterval(tick, 1000);
+
+  /* =========================================================
+     WEATHER — Open-Meteo (free, no key). Default: Montréal.
+     ========================================================= */
+  const WX = { 0: "Ciel dégagé", 1: "Plutôt dégagé", 2: "Partiellement nuageux", 3: "Couvert", 45: "Brouillard", 48: "Brouillard givrant",
+    51: "Bruine légère", 53: "Bruine", 55: "Bruine forte", 61: "Pluie légère", 63: "Pluie", 65: "Forte pluie",
+    71: "Neige légère", 73: "Neige", 75: "Forte neige", 77: "Grésil", 80: "Averses", 81: "Averses", 82: "Fortes averses",
+    85: "Averses de neige", 86: "Fortes averses de neige", 95: "Orage", 96: "Orage et grêle", 99: "Orage et grêle" };
+  async function loadWeather() {
+    try {
+      const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=45.50&longitude=-73.57&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&timezone=auto");
+      const d = await r.json();
+      const c = d.current;
+      $("wxTemp").textContent = Math.round(c.temperature_2m) + "°";
+      $("wxDesc").textContent = WX[c.weather_code] || "—";
+      setTimeout(renderBrief, 0);
+      $("wxMeta").textContent = `Vent ${Math.round(c.wind_speed_10m)} km/h · Humidité ${c.relative_humidity_2m} %`;
+    } catch (e) {
+      $("wxDesc").textContent = "Indisponible";
+    }
+  }
+  loadWeather(); setInterval(loadWeather, 15 * 60 * 1000);
+
+  // let the page be driven for previews: ?state=speaking
+  const qs = new URLSearchParams(location.search).get("state");
+  if (qs && COLORS[qs]) { setState(qs); if (qs === "speaking") $("said").textContent = "Salut Louis ! Qu'est-ce que je peux faire pour toi ?"; }
+})();
+</script>
+</body>
+</html>
