@@ -164,6 +164,9 @@
   .gcal-actions .btn { text-decoration: none; font-size: 13px; }
   .gcal-frame { width: 100%; height: 260px; border: 1px solid var(--line); margin-top: 10px; background: #fff; filter: invert(.9) hue-rotate(180deg); }
   .gcal-prompt { display: inline-block; margin-top: 12px; text-decoration: none; border-color: var(--amber); color: var(--amber); }
+  .vrow { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .vrow select { background: rgba(0,0,0,.3); color: var(--text); border: 1px solid var(--line); padding: 6px; font-family: inherit; font-size: 15px; min-width: 0; width: 100%; }
+  .vrow input[type=range] { width: 100%; accent-color: var(--cyan); }
   .brief { font-size: 16px; line-height: 1.45; }
   .brief p + p { margin-top: 6px; }
 
@@ -236,7 +239,7 @@
   <main>
     <section class="col left">
       <div class="panel">
-        <h2>Aujourd'hui <small id="wxCity">Montréal</small></h2>
+        <h2>Aujourd'hui <small id="wxCity">Québec</small></h2>
         <div class="big-time mono" id="bigTime">--:--</div>
         <div class="sub" id="bigDate">—</div>
         <div class="weather" style="margin-top:12px">
@@ -279,6 +282,20 @@
         <h2>Résumé du matin <small id="briefTime">7 h 30</small></h2>
         <div class="brief" id="brief"></div>
         <button class="btn" id="briefBtn" style="margin-top:10px">Lis-moi ma journée</button>
+      </div>
+      <div class="panel">
+        <h2>Voix de Croquette</h2>
+        <label class="vrow" for="voiceSel">Voix
+          <select id="voiceSel"></select>
+        </label>
+        <label class="vrow" for="voiceRate">Vitesse
+          <input type="range" id="voiceRate" min="0.7" max="1.4" step="0.05">
+        </label>
+        <label class="vrow" for="voicePitch">Ton
+          <input type="range" id="voicePitch" min="0.6" max="1.6" step="0.05">
+        </label>
+        <button class="btn" id="voiceTest" type="button" style="margin-top:8px">Tester la voix</button>
+        <div class="hint">Sur iPhone, tu peux télécharger de plus belles voix : Réglages → Accessibilité → Contenu énoncé → Voix → Français (Canada).</div>
       </div>
       <div class="panel">
         <h2>Courriels importants <small>Gmail</small></h2>
@@ -573,44 +590,86 @@
   /* =========================================================
      VOICE — speech synthesis
      ========================================================= */
+  /* ---------- voice settings (saved on this device) ---------- */
   let voice = null;
-  function pickVoice() {
+  let vset = { name: "", rate: 1, pitch: 1.05 };
+  try { Object.assign(vset, JSON.parse(localStorage.getItem("croquette.voice")) || {}); } catch (e) {}
+  const saveV = () => { try { localStorage.setItem("croquette.voice", JSON.stringify(vset)); } catch (e) {} };
+  function frVoices() {
     const vs = speechSynthesis.getVoices();
-    voice = vs.find((v) => v.lang === "fr-CA") || vs.find((v) => v.lang.startsWith("fr")) || null;
+    const rank = (v) => (v.lang === "fr-CA" ? 0 : v.lang.startsWith("fr") ? 1 : 2);
+    return vs.filter((v) => v.lang && v.lang.toLowerCase().startsWith("fr")).sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+  }
+  function pickVoice() {
+    const fr = frVoices();
+    voice = fr.find((v) => v.name === vset.name) || fr[0] || null;
+    const sel = $("voiceSel");
+    if (!sel) return;
+    sel.innerHTML = "";
+    if (!fr.length) { sel.innerHTML = "<option>Voix par défaut</option>"; return; }
+    fr.forEach((v) => {
+      const o = document.createElement("option");
+      o.value = v.name;
+      o.textContent = v.name.replace(/\s*\(.*\)$/, "") + (v.lang === "fr-CA" ? " · Québec" : v.lang === "fr-FR" ? " · France" : " · " + v.lang);
+      if (voice && v.name === voice.name) o.selected = true;
+      sel.appendChild(o);
+    });
   }
   if ("speechSynthesis" in window) {
     pickVoice();
     speechSynthesis.onvoiceschanged = pickVoice;
+    setTimeout(pickVoice, 1000);
   }
 
   const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  // iPhone only lets a page talk after a tap: say a silent word on the first tap to unlock the voice.
+  // iPhone only lets a page talk after a tap. A tap anywhere "unlocks" the voice for the rest of the visit.
   let speechUnlocked = false;
   function unlockSpeech() {
     if (speechUnlocked || !("speechSynthesis" in window)) return;
-    try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); speechUnlocked = true; } catch (e) {}
+    try { const u = new SpeechSynthesisUtterance("ok"); u.volume = 0; u.rate = 2; speechSynthesis.speak(u); speechUnlocked = true; } catch (e) {}
   }
-  document.addEventListener("pointerdown", unlockSpeech, { once: false, passive: true });
+  document.addEventListener("touchend", unlockSpeech, { passive: true });
+  document.addEventListener("click", unlockSpeech, { passive: true });
   document.addEventListener("keydown", unlockSpeech, { passive: true });
 
-  function speak(text) {
+  let lastStart = 0;
+  function speak(text, opts = {}) {
     $("said").textContent = text;
-    addLog("Croquette", text, false);
+    if (!opts.quiet) addLog("Croquette", text, false);
     if (!("speechSynthesis" in window)) { setState("speaking"); setTimeout(() => setState("idle"), 600 + text.length * 55); return; }
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = "fr-CA";
+    u.lang = voice ? voice.lang : "fr-CA";
     if (voice) u.voice = voice;
-    u.rate = 1.02; u.pitch = 1.1;
-    u.onstart = () => setState("speaking");
+    u.rate = vset.rate; u.pitch = vset.pitch; u.volume = 1;
+    let started = false;
+    u.onstart = () => { started = true; lastStart = Date.now(); setState("speaking"); };
     u.onboundary = () => { speakBoost = 0.35; };
     u.onend = () => setState("idle");
     u.onerror = () => setState("idle");
     setState("speaking");
-    try { speechSynthesis.cancel(); speechSynthesis.resume(); } catch (e) {}
-    setTimeout(() => speechSynthesis.speak(u), IOS ? 350 : 0);
-    // safety: some browsers never fire onend
-    setTimeout(() => { if (state === "speaking" && !speechSynthesis.speaking) setState("idle"); }, 1500 + text.length * 90);
+    const go = () => {
+      if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+      speechSynthesis.resume();
+      speechSynthesis.speak(u);
+    };
+    // right after listening, the iPhone needs a moment to switch from microphone to speaker
+    if (opts.afterMic && IOS) setTimeout(go, 400); else go();
+    // if nothing came out, say why
+    setTimeout(() => {
+      if (!started) {
+        setState("idle");
+        $("said").textContent = text + "  (Je n'arrive pas à parler à voix haute : vérifie le bouton silence sur le côté de ton iPhone et monte le volume.)";
+      }
+    }, 3000);
+    setTimeout(() => { if (state === "speaking" && !speechSynthesis.speaking) setState("idle"); }, 4000 + text.length * 90);
   }
+
+  // voice panel controls
+  $("voiceSel").addEventListener("change", (e) => { vset.name = e.target.value; saveV(); pickVoice(); });
+  $("voiceRate").value = vset.rate; $("voicePitch").value = vset.pitch;
+  $("voiceRate").addEventListener("input", (e) => { vset.rate = +e.target.value; saveV(); });
+  $("voicePitch").addEventListener("input", (e) => { vset.pitch = +e.target.value; saveV(); });
+  $("voiceTest").addEventListener("click", () => { speechUnlocked = true; speak("Salut Louis ! C'est moi, Croquette. Est-ce que tu aimes ma voix ?", { quiet: true }); });
 
   /* =========================================================
      BRAIN — simple local replies (placeholder for a real AI)
@@ -628,6 +687,16 @@
     if ((m = raw.match(/ajoute(?:r)?(?: une)? (?:tache|tâche)\s*:?\s*(.+)/i))) {
       addTask(m[1].replace(/[.!?]$/, ""));
       return `C'est noté : ${m[1]}.`;
+    }
+    if ((m = raw.match(/(?:change|changer|mets|mettre|modifie)\s+(?:ma|la)\s+(?:localisation|ville|position|location|météo)\s+(?:pour|à|a|en)\s+(.+)/i)) ||
+        (m = raw.match(/(?:je suis|je vis|j'habite|je reste)\s+(?:maintenant\s+)?(?:à|a|en)\s+(.+)/i))) {
+      const city = m[1].replace(/[.!?]+$/, "").replace(/^(la ville de|ville de)\s+/i, "").trim();
+      if (/ma position|ici|où je suis|ou je suis/i.test(city)) {
+        return setPlaceFromGPS().then(() => "C'est fait, j'utilise ta position pour la météo.").catch(() => "Je n'ai pas pu avoir ta position. Dis-moi plutôt le nom de ta ville.");
+      }
+      return setPlace(city).then((g) => g
+        ? `C'est fait ! Ta localisation est maintenant ${g.name}${g.admin1 ? ", " + g.admin1 : ""}.`
+        : `Je ne trouve pas « ${city} ». Essaie avec le nom exact de la ville.`).catch(() => "Je n'arrive pas à changer la ville pour l'instant.");
     }
     const wantsEvent = /rendez.vous|rdv|rappel|rappelle|agenda|calendrier|planifie|reserve|booke|ajoute|mets|note|inscris|prevois/.test(q);
     const hasWhen = /(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|demain|aujourd|ce soir)/.test(q) || /\d{1,2}\s*(h|heures?)\b/.test(q);
@@ -672,7 +741,7 @@
     addLog("Toi", text, true);
     exchanges++;
     setState("thinking");
-    setTimeout(() => Promise.resolve(reply(text)).then(speak), 700);
+    setTimeout(() => Promise.resolve(reply(text)).then((t) => speak(t, { afterMic: true })), 700);
   }
 
   const history = [];
@@ -973,15 +1042,36 @@
   tick(); renderBrief(); setInterval(tick, 1000);
 
   /* =========================================================
-     WEATHER — Open-Meteo (free, no key). Default: Montréal.
+     WEATHER — Open-Meteo (free, no key). Default: Québec. City can be changed by voice.
      ========================================================= */
   const WX = { 0: "Ciel dégagé", 1: "Plutôt dégagé", 2: "Partiellement nuageux", 3: "Couvert", 45: "Brouillard", 48: "Brouillard givrant",
     51: "Bruine légère", 53: "Bruine", 55: "Bruine forte", 61: "Pluie légère", 63: "Pluie", 65: "Forte pluie",
     71: "Neige légère", 73: "Neige", 75: "Forte neige", 77: "Grésil", 80: "Averses", 81: "Averses", 82: "Fortes averses",
     85: "Averses de neige", 86: "Fortes averses de neige", 95: "Orage", 96: "Orage et grêle", 99: "Orage et grêle" };
+  let place = { name: "Québec", lat: 46.81, lon: -71.21 };
+  try { const sp = JSON.parse(localStorage.getItem("croquette.place")); if (sp && sp.lat) place = sp; } catch (e) {}
+  $("wxCity").textContent = place.name;
+  async function setPlace(query) {
+    const r = await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name=" + encodeURIComponent(query));
+    const d = await r.json();
+    const g = d.results && d.results[0];
+    if (!g) return null;
+    place = { name: g.name, lat: g.latitude, lon: g.longitude };
+    try { localStorage.setItem("croquette.place", JSON.stringify(place)); } catch (e) {}
+    $("wxCity").textContent = place.name;
+    await loadWeather();
+    return g;
+  }
+  function setPlaceFromGPS() {
+    return new Promise((ok, ko) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(async (pos) => {
+      place = { name: "Ma position", lat: +pos.coords.latitude.toFixed(2), lon: +pos.coords.longitude.toFixed(2) };
+      try { localStorage.setItem("croquette.place", JSON.stringify(place)); } catch (e) {}
+      $("wxCity").textContent = place.name; await loadWeather(); ok();
+    }, ko, { timeout: 10000 }) : ko());
+  }
   async function loadWeather() {
     try {
-      const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=45.50&longitude=-73.57&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&timezone=auto");
+      const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + place.lat + "&longitude=" + place.lon + "&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&timezone=auto");
       const d = await r.json();
       const c = d.current;
       $("wxTemp").textContent = Math.round(c.temperature_2m) + "°";
@@ -1004,7 +1094,7 @@
   let greetPending = false;
   function greet() {
     const t = greetingText();
-    if (IOS && !speechUnlocked) {
+    if (IOS && !speechUnlocked && !lastStart) {
       // iPhone won't let the page talk before a tap: show it now, say it on the first tap
       $("said").textContent = t;
       greetPending = true;
@@ -1012,7 +1102,7 @@
     }
     speak(t);
   }
-  document.addEventListener("pointerdown", (e) => {
+  document.addEventListener("click", (e) => {
     if (!greetPending) return;
     greetPending = false;
     if (e.target.closest && e.target.closest("#micBtn, #sayForm, input, button, a")) return; // they're already acting
