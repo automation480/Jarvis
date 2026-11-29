@@ -160,6 +160,10 @@
   .mails li .subj { font-size: 16px; }
   .prio { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; padding: 0 6px; border: 1px solid; }
   .prio.p1 { color: var(--rose); } .prio.p2 { color: var(--amber); } .prio.p3 { color: var(--muted); }
+  .gcal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .gcal-actions .btn { text-decoration: none; font-size: 13px; }
+  .gcal-frame { width: 100%; height: 260px; border: 1px solid var(--line); margin-top: 10px; background: #fff; filter: invert(.9) hue-rotate(180deg); }
+  .gcal-prompt { display: inline-block; margin-top: 12px; text-decoration: none; border-color: var(--amber); color: var(--amber); }
   .brief { font-size: 16px; line-height: 1.45; }
   .brief p + p { margin-top: 6px; }
 
@@ -245,7 +249,12 @@
       <div class="panel">
         <h2>Agenda <small id="agCount">0</small></h2>
         <ul class="agenda" id="agenda"></ul>
-        <div class="hint">Dis « rendez-vous chez le coiffeur le 4 décembre à 19h ».</div>
+        <div class="hint">Dis « rendez-vous chez le coiffeur le 4 décembre à 19h ». Croquette prépare l'événement dans Google Agenda, tu n'as qu'à l'enregistrer.</div>
+        <div class="gcal-actions">
+          <a class="btn" href="https://calendar.google.com/calendar/r/agenda" target="_blank" rel="noopener">Ouvrir Google Agenda</a>
+          <button class="btn" id="gcalLinkBtn" type="button">Afficher mon agenda ici</button>
+        </div>
+        <div id="gcalEmbed"></div>
       </div>
       <div class="panel">
         <h2>Tâches <small id="taskCount">0</small></h2>
@@ -272,9 +281,12 @@
         <button class="btn" id="briefBtn" style="margin-top:10px">Lis-moi ma journée</button>
       </div>
       <div class="panel">
-        <h2>Courriels importants <small>Pas branché</small></h2>
+        <h2>Courriels importants <small>Gmail</small></h2>
         <ul class="mails" id="mails"></ul>
-        <div class="hint">Exemples. Les vrais courriels viendront quand ta boîte sera connectée.</div>
+        <div class="hint">Exemples pour montrer le look. Le vrai résumé de ton Gmail, classé par importance, c'est Croquette (Claude) qui le fait.</div>
+        <div class="gcal-actions">
+          <a class="btn" href="https://mail.google.com/mail/u/0/#imp" target="_blank" rel="noopener">Ouvrir mes courriels importants</a>
+        </div>
       </div>
       <div class="panel">
         <h2>Projets <small>Bientôt branchés</small></h2>
@@ -608,8 +620,8 @@
       const ev = parseEvent(raw);
       if (ev) {
         addEvent(ev);
-        askNotify();
-        return `C'est fait : ${ev.title}, ${fmtWhen(ev.at)}. Je te fais un rappel une heure avant.`;
+        showGcalPrompt(ev);
+        return `D'accord : ${ev.title}, ${fmtWhen(ev.at)}. Appuie sur « Enregistrer dans Google Agenda » pour le confirmer. Google t'enverra le rappel.`;
       }
       return "J'ai pas compris la date. Essaie : rendez-vous chez le coiffeur le 4 décembre à 19 h.";
     }
@@ -703,6 +715,50 @@
     title = title.charAt(0).toUpperCase() + title.slice(1);
     return { title, at: d.getTime(), r60: false, r0: false };
   }
+  // Google Calendar "new event" link, prefilled. Google handles the reminder.
+  function gcalUrl(ev) {
+    const z = (n) => String(n).padStart(2, "0");
+    const f = (d) => `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}T${z(d.getHours())}${z(d.getMinutes())}00`;
+    const a = new Date(ev.at), b = new Date(ev.at + 3600e3);
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+      "&text=" + encodeURIComponent(ev.title) +
+      "&dates=" + f(a) + "/" + f(b) +
+      "&ctz=" + encodeURIComponent(tz) +
+      "&details=" + encodeURIComponent("Ajouté par Croquette");
+  }
+  function showGcalPrompt(ev) {
+    let box = $("gcalPrompt");
+    if (!box) {
+      box = document.createElement("a");
+      box.id = "gcalPrompt"; box.className = "btn gcal-prompt"; box.target = "_blank"; box.rel = "noopener";
+      document.querySelector(".core-label").appendChild(box);
+    }
+    box.href = gcalUrl(ev);
+    box.textContent = "Enregistrer dans Google Agenda : " + ev.title;
+    box.onclick = () => setTimeout(() => box.remove(), 300);
+  }
+  // Optional: show the person's own Google Calendar (they must be signed in to Google in this browser)
+  function renderEmbed() {
+    let id = null; try { id = localStorage.getItem("croquette.gcal"); } catch (e) {}
+    const box = $("gcalEmbed");
+    box.innerHTML = "";
+    if (!id) return;
+    const f = document.createElement("iframe");
+    f.className = "gcal-frame";
+    f.src = "https://calendar.google.com/calendar/embed?mode=AGENDA&showTitle=0&showPrint=0&showTabs=0&showCalendars=0&src=" +
+      encodeURIComponent(id) + "&ctz=" + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    box.appendChild(f);
+    $("gcalLinkBtn").textContent = "Changer d'agenda";
+  }
+  $("gcalLinkBtn").addEventListener("click", () => {
+    const id = (window.prompt("Ton adresse Gmail (pour afficher ton Google Agenda ici) :") || "").trim();
+    if (!id) return;
+    try { localStorage.setItem("croquette.gcal", id); } catch (e) {}
+    renderEmbed();
+  });
+  renderEmbed();
+
   function fmtWhen(t) {
     const d = new Date(t);
     return d.toLocaleDateString("fr-CA", { weekday: "long", day: "numeric", month: "long" }) + " à " +
@@ -722,7 +778,7 @@
     upcoming.forEach((ev) => {
       const d = new Date(ev.at);
       const li = document.createElement("li");
-      li.innerHTML = `<div class="when"></div><div><div class="t"></div><div class="bell">Rappel 1 h avant</div></div><button class="del" aria-label="Supprimer">×</button>`;
+      li.innerHTML = `<div class="when"></div><div><div class="t"></div><div class="bell">Rappel par Google Agenda</div></div><button class="del" aria-label="Supprimer">×</button>`;
       li.querySelector(".when").innerHTML = `${d.toLocaleDateString("fr-CA", { month: "short" })}<b>${d.getDate()}</b>`;
       li.querySelector(".t").textContent = ev.title + " · " + d.toLocaleTimeString("fr-CA", { hour: "numeric", minute: "2-digit" });
       li.querySelector(".del").onclick = () => { events.splice(events.indexOf(ev), 1); saveEvents(); renderAgenda(); };
@@ -817,7 +873,7 @@
     $("bigTime").textContent = n.toLocaleTimeString("fr-CA", { hour: "2-digit", minute: "2-digit" });
     $("clockTop").textContent = n.toLocaleTimeString("fr-CA");
     $("bigDate").textContent = n.toLocaleDateString("fr-CA", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-    checkReminders(n);
+
     checkBrief(n);
   }
   tick(); renderBrief(); setInterval(tick, 1000);
