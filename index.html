@@ -3,243 +3,191 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050b14">
+<meta name="theme-color" content="#07021A">
 <title>Croquette</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
+  /* Direction : celle du QG Dropshipping de Louis — nuit violette, néons rose/turquoise/jaune,
+     cadres arrondis à bordure colorée, plateforme isométrique au centre. */
   :root {
-    --bg: #050b14;
-    --bg2: #081424;
-    --panel: rgba(10, 28, 48, 0.55);
-    --line: rgba(90, 200, 255, 0.22);
-    --line-strong: rgba(90, 200, 255, 0.55);
-    --cyan: #5fd4ff;
-    --cyan-soft: #9be6ff;
-    --amber: #ffb347;
-    --rose: #ff6b8b;
-    --green: #5dffa8;
-    --text: #d8f3ff;
-    --muted: #6f93ab;
+    --bg: #07021A;
+    --panel: #0D0626;
+    --panel2: #150A36;
+    --line: #3A2088;
+    --line-soft: #2E1868;
+    --text: #F4F0FF;
+    --muted: #B9AEDB;
+    --dim: #8F84B8;
+    --pink: #FF6BEA;
+    --teal: #3EE6C8;
+    --blue: #7AA2FF;
+    --yellow: #FFD166;
+    --amber: #FFC857;
+    --green: #9BE564;
+    --lilac: #B49CFF;
+    --rose: #FF7AB6;
+    --head: "Space Grotesk", Inter, system-ui, sans-serif;
+    --body: Inter, system-ui, sans-serif;
+    color-scheme: dark;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body {
-    background:
-      radial-gradient(ellipse at 50% 40%, #0b2340 0%, var(--bg) 60%),
-      var(--bg);
+    background: var(--bg);
     color: var(--text);
-    font-family: "Rajdhani", system-ui, sans-serif;
-    font-size: 16px;
+    font-family: var(--body);
+    font-size: 15px;
     overflow-x: hidden;
     -webkit-tap-highlight-color: transparent;
   }
-  /* fine grid in the background */
-  body::before {
-    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
-    background-image:
-      linear-gradient(rgba(95,212,255,.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(95,212,255,.04) 1px, transparent 1px);
-    background-size: 40px 40px;
-    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
-  }
-  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+  .mono { font-family: var(--head); font-variant-numeric: tabular-nums; }
+  a { color: var(--pink); }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
 
-  /* ---------- layout ---------- */
   .app {
-    position: relative; z-index: 1;
     min-height: 100vh;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    padding: 16px;
-    gap: 16px;
+    max-width: 1440px; margin: 0 auto;
+    display: flex; flex-direction: column; gap: 20px;
+    padding: 24px max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left));
   }
-  header {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 10px;
-  }
-  .brand { display: flex; align-items: baseline; gap: 10px; }
-  .brand h1 { font-size: 26px; font-weight: 700; letter-spacing: .32em; color: var(--cyan-soft); }
-  .brand span { font-size: 12px; color: var(--muted); letter-spacing: .2em; }
-  .status-pill {
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+  .brand { display: flex; flex-direction: column; gap: 6px; }
+  .brand span { font-family: var(--head); font-size: 13px; letter-spacing: .2em; color: var(--pink); }
+  .brand h1 { font-family: var(--head); font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; }
+  .head-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .status-pill, .clock-top {
     display: inline-flex; align-items: center; gap: 8px;
-    font-size: 13px; letter-spacing: .15em; text-transform: uppercase;
-    padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px;
-    background: rgba(5, 20, 36, .6);
+    padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1.5px solid var(--line);
+    font-size: 13px; color: var(--muted);
   }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
-  .clock-top { font-size: 15px; color: var(--muted); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
 
-  main {
-    display: grid;
-    grid-template-columns: minmax(240px, 1fr) minmax(320px, 1.6fr) minmax(240px, 1fr);
-    gap: 16px;
-    align-items: stretch;
-  }
-  .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  main { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(340px, 1.5fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 
-  /* ---------- panels ---------- */
   .panel {
-    position: relative;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    padding: 14px 16px 16px;
-    backdrop-filter: blur(6px);
-    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    --acc: var(--line);
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 18px; background: var(--panel);
+    border: 1.5px solid var(--acc); border-radius: 16px;
+    box-shadow: 0 0 22px color-mix(in srgb, var(--acc) 16%, transparent);
   }
-  .panel::before, .panel::after {
-    content: ""; position: absolute; width: 14px; height: 14px; border-color: var(--cyan);
-    border-style: solid; opacity: .8;
-  }
-  .panel::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
-  .panel::after  { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
   .panel h2 {
-    font-size: 13px; font-weight: 600; letter-spacing: .25em; text-transform: uppercase;
-    color: var(--cyan); margin-bottom: 10px;
-    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--head); font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--acc); display: flex; justify-content: space-between; align-items: center; gap: 8px;
   }
-  .panel h2 small { color: var(--muted); font-weight: 500; letter-spacing: .1em; }
+  .panel h2 small { font-family: var(--body); color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
 
-  .big-time { font-size: 48px; font-weight: 600; line-height: 1; color: var(--cyan-soft); text-shadow: 0 0 18px rgba(95,212,255,.35); }
-  .sub { color: var(--muted); font-size: 15px; margin-top: 4px; text-transform: capitalize; }
+  .big-time { font-family: var(--head); font-size: 46px; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+  .sub { color: var(--muted); font-size: 14px; text-transform: capitalize; }
+  .weather { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line-soft); }
+  .weather .temp { font-family: var(--head); font-size: 34px; font-weight: 700; color: var(--yellow); }
+  .weather .desc { font-size: 15px; }
+  .weather .meta { color: var(--dim); font-size: 12px; }
 
-  .weather { display: flex; align-items: center; gap: 14px; }
-  .weather .temp { font-size: 40px; font-weight: 600; color: var(--amber); }
-  .weather .desc { color: var(--text); font-size: 16px; }
-  .weather .meta { color: var(--muted); font-size: 13px; }
-
-  .tasks { list-style: none; display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow-y: auto; }
-  .tasks li {
-    display: flex; align-items: center; gap: 10px; font-size: 16px;
-    padding: 6px 8px; border-left: 2px solid var(--line-strong); background: rgba(95,212,255,.04);
-  }
-  .tasks li.done span { text-decoration: line-through; color: var(--muted); }
-  .tasks button.check {
-    width: 18px; height: 18px; border: 1px solid var(--cyan); background: transparent; cursor: pointer; flex: none;
-  }
-  .tasks li.done button.check { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
-  .tasks button.del { margin-left: auto; background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 18px; }
-  .task-add { display: flex; gap: 6px; margin-top: 10px; }
-  .task-add input {
-    flex: 1; min-width: 0; background: rgba(0,0,0,.25); border: 1px solid var(--line); color: var(--text);
-    padding: 6px 8px; font-family: inherit; font-size: 15px;
+  .tasks, .agenda, .mails { list-style: none; display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
+  .tasks li, .agenda li, .mails li { padding: 10px 12px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line-soft); }
+  .tasks li { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+  .tasks li.done span { text-decoration: line-through; color: var(--dim); }
+  .tasks button.check { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--amber); background: transparent; cursor: pointer; flex: none; }
+  .tasks li.done button.check { background: var(--green); border-color: var(--green); box-shadow: 0 0 8px var(--green); }
+  .tasks button.del, .agenda button.del { margin-left: auto; background: none; border: 0; color: var(--dim); cursor: pointer; font-size: 20px; min-width: 32px; min-height: 32px; }
+  .task-add { display: flex; gap: 8px; }
+  .task-add input, .say input {
+    flex: 1; min-width: 0; background: var(--panel2); border: 1.5px solid var(--line); color: var(--text);
+    padding: 10px 12px; border-radius: 10px; font-family: inherit; font-size: 15px;
   }
   .btn {
-    background: rgba(95,212,255,.1); border: 1px solid var(--line-strong); color: var(--cyan-soft);
-    padding: 6px 12px; font-family: inherit; font-size: 14px; letter-spacing: .1em; cursor: pointer;
+    min-height: 40px; padding: 0 14px; border-radius: 10px; cursor: pointer;
+    background: transparent; border: 1.5px solid var(--pink); color: var(--pink);
+    font-family: var(--body); font-size: 14px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
   }
-  .btn:hover { background: rgba(95,212,255,.2); }
+  .btn:hover { background: color-mix(in srgb, var(--pink) 14%, transparent); }
+  .btn.solid { background: var(--pink); color: #140934; border-color: var(--pink); }
 
-  .project { padding: 8px 0; border-bottom: 1px dashed var(--line); }
-  .project:last-child { border-bottom: 0; }
-  .project .row { display: flex; justify-content: space-between; font-size: 16px; }
-  .project .tag { font-size: 12px; color: var(--amber); letter-spacing: .15em; text-transform: uppercase; }
-  .bar { height: 4px; background: rgba(95,212,255,.12); margin-top: 6px; position: relative; overflow: hidden; }
-  .bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--cyan), var(--cyan-soft)); box-shadow: 0 0 8px var(--cyan); }
-
-  .sys { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .sys div { font-size: 13px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
-  .sys b { display: block; font-size: 20px; color: var(--text); font-weight: 600; letter-spacing: 0; text-transform: none; }
-
-  .log { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; font-size: 15px; }
-  .log .msg { padding: 6px 10px; border-left: 2px solid var(--line-strong); background: rgba(95,212,255,.04); }
-  .log .msg.me { border-color: var(--amber); }
-  .log .who { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
-
-
-  .hint { font-size: 13px; color: var(--muted); margin-top: 8px; }
-  .agenda, .mails { list-style: none; display: flex; flex-direction: column; gap: 6px; max-height: 230px; overflow-y: auto; }
-  .agenda li { display: grid; grid-template-columns: 62px 1fr auto; gap: 10px; align-items: center; padding: 6px 8px; border-left: 2px solid var(--amber); background: rgba(255,179,71,.05); }
-  .agenda .when { font-size: 12px; color: var(--amber); line-height: 1.2; text-transform: uppercase; letter-spacing: .05em; }
-  .agenda .when b { display: block; font-size: 18px; color: var(--text); letter-spacing: 0; }
-  .agenda .bell { font-size: 12px; color: var(--muted); }
-  .agenda button.del, .tasks button.del { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 18px; }
-  .mails li { padding: 6px 8px; border-left: 2px solid var(--line-strong); background: rgba(95,212,255,.04); }
-  .mails li .top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
-  .mails li .subj { font-size: 16px; }
+  .agenda li { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; }
+  .agenda .when { font-size: 11px; color: var(--teal); text-transform: uppercase; letter-spacing: .06em; text-align: center; line-height: 1.2; }
+  .agenda .when b { display: block; font-family: var(--head); font-size: 20px; color: var(--text); letter-spacing: 0; }
+  .agenda .t { font-size: 15px; }
+  .agenda .bell { font-size: 12px; color: var(--dim); }
+  .mails li .top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+  .mails li .subj { font-size: 15px; margin-top: 2px; }
   .mail-link { color: inherit; text-decoration: none; display: block; }
-  .prio { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; padding: 0 6px; border: 1px solid; }
-  .prio.p1 { color: var(--rose); } .prio.p2 { color: var(--amber); } .prio.p3 { color: var(--muted); }
-  .gcal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-  .gcal-actions .btn { text-decoration: none; font-size: 13px; }
-  .gcal-frame { width: 100%; height: 260px; border: 1px solid var(--line); margin-top: 10px; background: #fff; filter: invert(.9) hue-rotate(180deg); }
-  .gcal-prompt { display: inline-block; margin-top: 12px; text-decoration: none; border-color: var(--amber); color: var(--amber); }
-  .vrow { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); margin-top: 6px; }
-  .vrow select { background: rgba(0,0,0,.3); color: var(--text); border: 1px solid var(--line); padding: 6px; font-family: inherit; font-size: 15px; min-width: 0; width: 100%; }
-  .vrow input[type=range] { width: 100%; accent-color: var(--cyan); }
-  .brief { font-size: 16px; line-height: 1.45; }
-  .brief p + p { margin-top: 6px; }
+  .prio { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 1.5px solid; white-space: nowrap; }
+  .prio.p1 { color: var(--pink); } .prio.p2 { color: var(--amber); } .prio.p3 { color: var(--dim); }
 
-  /* ---------- center core ---------- */
+  .project { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line-soft); }
+  .project .row { display: contents; }
+  .project .tag { font-size: 12px; font-weight: 600; color: var(--green); padding: 2px 10px; border-radius: 999px; border: 1.5px dashed var(--green); }
+
+  .hint { font-size: 12px; line-height: 1.45; color: var(--muted); }
+  .gcal-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .gcal-prompt { margin-top: 12px; border-color: var(--yellow); color: var(--yellow); }
+  .brief { font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 4px; }
+  .vrow { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+  .vrow select { background: var(--panel2); color: var(--text); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px; font-family: inherit; font-size: 14px; min-width: 0; width: 100%; }
+  .vrow input[type=range] { width: 100%; accent-color: var(--lilac); }
+
+  /* ---------- the QG core: neon platform + wave orb ---------- */
   .core {
-    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    min-height: 460px;
+    position: relative; display: flex; flex-direction: column; align-items: center;
+    padding: 18px; background: #0B0420; border: 1.5px solid var(--line); border-radius: 16px;
   }
-  #orb { width: 100%; max-width: 560px; aspect-ratio: 1 / 1; display: block; }
-  .core-label {
-    margin-top: -6px; text-align: center; min-height: 48px;
-  }
-  .core-label .state { font-size: 13px; letter-spacing: .4em; color: var(--cyan); text-transform: uppercase; }
-  .core-label .said { font-size: 18px; color: var(--text); margin-top: 6px; max-width: 520px; }
+  .core-head { align-self: stretch; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .core-head h2 { font-family: var(--head); font-size: 13px; letter-spacing: .16em; color: var(--muted); font-weight: 600; }
+  #orb { width: 100%; max-width: 620px; aspect-ratio: 1 / 1; display: block; }
+  .core-label { margin-top: -18px; text-align: center; min-height: 54px; display: flex; flex-direction: column; align-items: center; }
+  .core-label .state { font-family: var(--head); font-size: 13px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--pink); }
+  .core-label .said { font-size: 18px; line-height: 1.4; margin-top: 8px; max-width: 520px; text-wrap: balance; }
 
-  /* ---------- bottom bar ---------- */
-  .dock {
-    display: flex; align-items: center; justify-content: center; gap: 12px;
-    border-top: 1px solid var(--line); padding-top: 14px;
-  }
+  .dock { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 30%); }
   .mic {
-    width: 68px; height: 68px; border-radius: 50%; flex: none;
-    border: 2px solid var(--cyan); background: radial-gradient(circle, rgba(95,212,255,.25), rgba(5,20,36,.9));
-    color: var(--cyan-soft); cursor: pointer; display: grid; place-items: center;
-    box-shadow: 0 0 20px rgba(95,212,255,.35), inset 0 0 14px rgba(95,212,255,.25);
+    width: 66px; height: 66px; border-radius: 50%; flex: none; cursor: pointer;
+    border: 2px solid var(--pink); background: radial-gradient(circle at 35% 30%, #3A2088, #0D0626 70%);
+    color: var(--text); display: grid; place-items: center;
+    box-shadow: 0 0 22px rgba(255,107,234,.45), inset 0 0 14px rgba(255,107,234,.25);
     transition: transform .15s;
   }
   .mic:active { transform: scale(.94); }
-  .mic.on { border-color: var(--rose); color: #fff; box-shadow: 0 0 28px rgba(255,107,139,.6); animation: pulse 1.2s infinite; }
-  @keyframes pulse { 50% { box-shadow: 0 0 44px rgba(255,107,139,.8); } }
+  .mic.on { border-color: var(--teal); box-shadow: 0 0 30px rgba(62,230,200,.7); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 46px rgba(62,230,200,.9); } }
   .mic svg { width: 28px; height: 28px; }
-  .say {
-    flex: 1; max-width: 520px; display: flex; gap: 8px;
-  }
-  .say input {
-    flex: 1; min-width: 0; background: rgba(0,0,0,.3); border: 1px solid var(--line); color: var(--text);
-    padding: 12px 14px; font-family: inherit; font-size: 17px;
-  }
-  .say input:focus, .task-add input:focus { outline: 1px solid var(--cyan); }
+  .say { flex: 1; max-width: 560px; display: flex; gap: 8px; }
+  .say input { padding: 13px 14px; font-size: 16px; }
 
-  /* ---------- phone ---------- */
-  @media (max-width: 960px) {
+  @media (max-width: 1080px) {
+    main { grid-template-columns: 1fr 1fr; }
+    .core { grid-column: 1 / -1; order: -1; }
+  }
+  @media (max-width: 640px) {
     main { grid-template-columns: 1fr; }
-    .core { order: -1; min-height: auto; }
-    #orb { max-width: 380px; }
-    .col.left, .col.right { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .brand h1 { font-size: 32px; }
+    .clock-top, #coreHint { display: none; }
+    #orb { max-width: 420px; }
+    .dock { position: fixed; left: 0; right: 0; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); background: rgba(7,2,26,.94); border-top: 1.5px solid var(--line); }
+    .app { padding-bottom: 110px; }
+    .mic { width: 56px; height: 56px; }
+    .say .btn { display: none; }
   }
-  @media (max-width: 620px) {
-    .app { padding: 12px 16px 96px; }
-    .col.left, .col.right { grid-template-columns: 1fr; }
-    .brand span, .clock-top { display: none; }
-    .dock {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
-      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-      background: rgba(5, 11, 20, .92); backdrop-filter: blur(8px);
-    }
-    .mic { width: 58px; height: 58px; }
-  }
+  @media (prefers-reduced-motion: reduce) { .mic.on { animation: none; } }
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="brand"><h1>CROQUETTE</h1><span>ASSISTANTE PERSONNELLE</span></div>
-    <div class="clock-top mono" id="clockTop">--:--:--</div>
-    <div class="status-pill"><i class="dot" id="statusDot"></i><span id="statusText">En ligne</span></div>
+    <div class="brand"><span>QG · CROQUETTE</span><h1>Ton assistante</h1></div>
+    <div class="head-right">
+      <div class="clock-top mono" id="clockTop">--:--:--</div>
+      <div class="status-pill"><i class="dot" id="statusDot"></i><span id="statusText">En ligne</span></div>
+    </div>
   </header>
 
   <main>
     <section class="col left">
-      <div class="panel">
+      <div class="panel" style="--acc: var(--blue)">
         <h2>Aujourd'hui <small id="wxCity">Québec</small></h2>
         <div class="big-time mono" id="bigTime">--:--</div>
         <div class="sub" id="bigDate">—</div>
@@ -251,7 +199,7 @@
           </div>
         </div>
       </div>
-      <div class="panel">
+      <div class="panel" style="--acc: var(--teal)">
         <h2>Agenda <small id="agCount">0</small></h2>
         <ul class="agenda" id="agenda"></ul>
         <div class="hint">Dis « rendez-vous chez le coiffeur le 4 décembre à 19h ». Croquette prépare l'événement dans Google Agenda, tu n'as qu'à l'enregistrer.</div>
@@ -260,18 +208,19 @@
           <button class="btn g-connect" id="gConnectBtn" type="button">Connecter Google</button>
         </div>
       </div>
-      <div class="panel">
+      <div class="panel" style="--acc: var(--amber)">
         <h2>Tâches <small id="taskCount">0</small></h2>
         <ul class="tasks" id="tasks"></ul>
         <form class="task-add" id="taskForm">
           <input id="taskInput" placeholder="Nouvelle tâche…" autocomplete="off">
-          <button class="btn" type="submit">+</button>
+          <button class="btn solid" type="submit" aria-label="Ajouter la tâche">+</button>
         </form>
       </div>
     </section>
 
-    <section class="core">
-      <canvas id="orb" aria-label="Croquette"></canvas>
+    <section class="core" aria-label="Croquette">
+      <div class="core-head"><h2>LE QG · CROQUETTE</h2><span class="hint" id="coreHint">Touche le micro pour lui parler</span></div>
+      <canvas id="orb" aria-label="Sphère de Croquette qui ondule quand elle écoute ou parle"></canvas>
       <div class="core-label">
         <div class="state" id="stateLabel">En veille</div>
         <div class="said" id="said">Touche le micro et parle-moi.</div>
@@ -279,12 +228,12 @@
     </section>
 
     <section class="col right">
-      <div class="panel">
+      <div class="panel" style="--acc: var(--rose)">
         <h2>Résumé du matin <small id="briefTime">7 h 30</small></h2>
         <div class="brief" id="brief"></div>
         <button class="btn" id="briefBtn" style="margin-top:10px">Lis-moi ma journée</button>
       </div>
-      <div class="panel">
+      <div class="panel" style="--acc: var(--lilac)">
         <h2>Voix de Croquette</h2>
         <label class="vrow" for="voiceSel">Voix
           <select id="voiceSel"></select>
@@ -298,7 +247,7 @@
         <button class="btn" id="voiceTest" type="button" style="margin-top:8px">Tester la voix</button>
         <div class="hint">Sur iPhone, tu peux télécharger de plus belles voix : Réglages → Accessibilité → Contenu énoncé → Voix → Français (Canada).</div>
       </div>
-      <div class="panel">
+      <div class="panel" style="--acc: var(--pink)">
         <h2>Courriels importants <small id="mailCount">Gmail</small></h2>
         <ul class="mails" id="mails"></ul>
         <div class="gcal-actions">
@@ -306,7 +255,7 @@
           <a class="btn" href="https://mail.google.com/mail/u/0/#imp" target="_blank" rel="noopener">Ouvrir Gmail</a>
         </div>
       </div>
-      <div class="panel">
+      <div class="panel" style="--acc: var(--green)">
         <h2>Projets <small>Bientôt branchés</small></h2>
         <div class="project">
           <div class="row"><span>Dropshipping</span><span class="tag">À venir</span></div>
@@ -338,10 +287,10 @@
      STATE — idle | listening | thinking | speaking
      ========================================================= */
   const COLORS = {
-    idle:      [95, 212, 255],
-    listening: [255, 107, 139],
-    thinking:  [180, 140, 255],
-    speaking:  [255, 179, 71],
+    idle:      [255, 107, 234],
+    listening: [62, 230, 200],
+    thinking:  [122, 162, 255],
+    speaking:  [255, 200, 87],
   };
   const LABELS = { idle: "En veille", listening: "J'écoute…", thinking: "Je réfléchis…", speaking: "Croquette parle" };
   let state = "idle";
@@ -387,123 +336,148 @@
 
   function rgba(c, a) { return `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`; }
 
+  // floating sparks rising from the platform (like the QG's)
+  const sparks = Array.from({ length: 26 }, () => ({ x: Math.random() * 2 - 1, p: Math.random(), s: 0.15 + Math.random() * 0.35 }));
+  const REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   function draw(now) {
-    const t = (now - t0) / 1000;
-    // ease color toward current state color
+    const t = REDUCED ? 0 : (now - t0) / 1000;
     const tc = COLORS[state];
     for (let i = 0; i < 3; i++) col[i] += (tc[i] - col[i]) * 0.06;
 
-    // energy: idle breathing / live input / speech envelope
-    if (state === "idle") targetLevel = 0.08 + Math.sin(t * 1.3) * 0.04;
-    if (state === "thinking") targetLevel = 0.2 + Math.sin(t * 6) * 0.08;
+    if (state === "idle") targetLevel = 0.1 + Math.sin(t * 1.3) * 0.05;
+    if (state === "thinking") targetLevel = 0.25 + Math.sin(t * 6) * 0.1;
     if (state === "speaking") {
       speakBoost *= 0.9;
-      targetLevel = 0.35 + speakBoost + Math.abs(Math.sin(t * 9) * Math.sin(t * 3.7)) * 0.35;
+      targetLevel = 0.35 + speakBoost + Math.abs(Math.sin(t * 9) * Math.sin(t * 3.7)) * 0.3;
     }
-    level += (targetLevel - level) * 0.18;
-
-    // fill bands when we don't have real mic data
-    if (state !== "listening" || !analyser) {
-      for (let i = 0; i < bands.length; i++) {
-        const v = level * (0.5 + 0.5 * Math.sin(t * 5 + i * 0.7) * Math.sin(t * 2.3 + i * 0.31));
-        bands[i] += (v - bands[i]) * 0.25;
-      }
-    }
+    level += (targetLevel - level) * 0.15;
 
     const S = W * DPR, c = S / 2;
-    const R = S * 0.2;
     ctx.clearRect(0, 0, S, S);
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+
+    // ---- isometric neon platform (the "carré")
+    const px = c, py = S * 0.73, hw = S * 0.4, hh = S * 0.19, depth = S * 0.035;
+    const P = (u, v) => [px + (u - v) * hw, py + (u + v - 1) * hh]; // u,v in 0..1 across the square
+    // side faces
+    ctx.fillStyle = "#1C0B45";
+    ctx.beginPath(); ctx.moveTo(...P(0, 1)); ctx.lineTo(...P(1, 1)); ctx.lineTo(P(1, 1)[0], P(1, 1)[1] + depth); ctx.lineTo(P(0, 1)[0], P(0, 1)[1] + depth); ctx.fill();
+    ctx.fillStyle = "#2A1060";
+    ctx.beginPath(); ctx.moveTo(...P(1, 1)); ctx.lineTo(...P(1, 0)); ctx.lineTo(P(1, 0)[0], P(1, 0)[1] + depth); ctx.lineTo(P(1, 1)[0], P(1, 1)[1] + depth); ctx.fill();
+    // top face
+    ctx.fillStyle = "#170839";
+    ctx.beginPath(); ctx.moveTo(...P(0, 0)); ctx.lineTo(...P(1, 0)); ctx.lineTo(...P(1, 1)); ctx.lineTo(...P(0, 1)); ctx.closePath(); ctx.fill();
+    // grid
+    ctx.strokeStyle = "rgba(123,60,255,0.28)"; ctx.lineWidth = 1 * DPR;
+    for (let k = 1; k < 8; k++) {
+      const f = k / 8;
+      ctx.beginPath(); ctx.moveTo(...P(f, 0)); ctx.lineTo(...P(f, 1)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(...P(0, f)); ctx.lineTo(...P(1, f)); ctx.stroke();
+    }
+    // neon edge
     ctx.save();
-    ctx.translate(c, c);
-
-    // ---- outer glow
-    const g = ctx.createRadialGradient(0, 0, R * 0.2, 0, 0, R * 2.4);
-    g.addColorStop(0, rgba(col, 0.28 + level * 0.3));
-    g.addColorStop(0.45, rgba(col, 0.06));
-    g.addColorStop(1, rgba(col, 0));
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(0, 0, R * 2.4, 0, Math.PI * 2); ctx.fill();
-
-    // ---- rotating rings
-    ctx.lineCap = "round";
-    const ring = (rad, width, alpha, segs, gap, speed, dir = 1) => {
-      ctx.strokeStyle = rgba(col, alpha);
-      ctx.lineWidth = width * DPR;
-      const step = (Math.PI * 2) / segs;
-      const rot = t * speed * dir;
-      for (let i = 0; i < segs; i++) {
-        ctx.beginPath();
-        ctx.arc(0, 0, rad, rot + i * step, rot + i * step + step * (1 - gap));
-        ctx.stroke();
-      }
-    };
-    ring(R * 1.55, 2,   0.55, 3,  0.18, 0.25);
-    ring(R * 1.72, 1,   0.35, 48, 0.55, 0.12, -1);
-    ring(R * 2.05, 1.5, 0.45, 6,  0.6,  0.18);
-    ring(R * 2.2,  1,   0.2,  1,  0,    0);
-
-    // tick marks on the outermost ring
-    ctx.strokeStyle = rgba(col, 0.5);
-    ctx.lineWidth = 1 * DPR;
-    for (let i = 0; i < 120; i++) {
-      const a = (i / 120) * Math.PI * 2 - t * 0.05;
-      const long = i % 10 === 0;
-      const r1 = R * 2.2, r2 = R * (long ? 2.3 : 2.25);
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
-      ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
-      ctx.stroke();
-    }
-
-    // thinking arc
-    if (state === "thinking") {
-      ctx.strokeStyle = rgba(col, 0.9);
-      ctx.lineWidth = 3 * DPR;
-      ctx.beginPath();
-      ctx.arc(0, 0, R * 1.88, t * 4, t * 4 + 1.2);
-      ctx.stroke();
-    }
-
-    // ---- circular equalizer
-    const nb = bands.length;
-    for (let i = 0; i < nb * 2; i++) {
-      const v = bands[i % nb];
-      const a = (i / (nb * 2)) * Math.PI * 2 - Math.PI / 2;
-      const r1 = R * 1.22, r2 = r1 + R * (0.04 + v * 0.5);
-      ctx.strokeStyle = rgba(col, 0.35 + v * 0.6);
-      ctx.lineWidth = 2.2 * DPR;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
-      ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
-      ctx.stroke();
-    }
-
-    // ---- particle sphere
-    const ry = t * 0.35, rx = 0.35 + Math.sin(t * 0.2) * 0.15;
-    const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
-    for (const p of pts) {
-      let x = p.x * cy - p.z * sy;
-      let z = p.x * sy + p.z * cy;
-      let y = p.y * cx - z * sx;
-      z = p.y * sx + z * cx;
-      const wob = 1 + level * 0.35 * Math.sin(t * 6 + p.seed + p.y * 4);
-      const rr = R * 0.95 * wob;
-      const depth = (z + 1) / 2; // 0 back .. 1 front
-      const size = (0.6 + depth * 1.6) * DPR;
-      ctx.fillStyle = rgba(col, 0.15 + depth * 0.75);
-      ctx.fillRect(x * rr - size / 2, y * rr - size / 2, size, size);
-    }
-
-    // ---- bright core
-    const cr = R * (0.32 + level * 0.25);
-    const g2 = ctx.createRadialGradient(0, 0, 0, 0, 0, cr);
-    g2.addColorStop(0, "rgba(255,255,255,0.95)");
-    g2.addColorStop(0.35, rgba(col, 0.8));
-    g2.addColorStop(1, rgba(col, 0));
-    ctx.fillStyle = g2;
-    ctx.beginPath(); ctx.arc(0, 0, cr, 0, Math.PI * 2); ctx.fill();
-
+    ctx.shadowColor = "#FF6BEA"; ctx.shadowBlur = 18 * DPR;
+    ctx.strokeStyle = "#FF6BEA"; ctx.lineWidth = 3 * DPR;
+    ctx.beginPath(); ctx.moveTo(...P(0, 0)); ctx.lineTo(...P(1, 0)); ctx.lineTo(...P(1, 1)); ctx.lineTo(...P(0, 1)); ctx.closePath(); ctx.stroke();
     ctx.restore();
+    // spinning dashed ring on the platform (the "rond")
+    ctx.save();
+    ctx.strokeStyle = rgba(col, 0.8); ctx.lineWidth = 3 * DPR;
+    ctx.setLineDash([16 * DPR, 20 * DPR]); ctx.lineDashOffset = -t * 40 * DPR;
+    ctx.beginPath(); ctx.ellipse(px, py, hw * 0.62, hh * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([3 * DPR, 9 * DPR]); ctx.lineDashOffset = t * 25 * DPR; ctx.globalAlpha = 0.5;
+    ctx.beginPath(); ctx.ellipse(px, py, hw * 0.8, hh * 0.8, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    // ---- orb position
+    const ox = c, oy = S * 0.36 + Math.sin(t * 1.1) * S * 0.008, R = S * 0.19;
+
+    // beam from the platform up to the orb
+    const bg = ctx.createLinearGradient(0, py, 0, oy);
+    bg.addColorStop(0, rgba(col, 0.22 + level * 0.2)); bg.addColorStop(0.8, rgba(col, 0));
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.moveTo(px - hw * 0.28, py); ctx.lineTo(px + hw * 0.28, py); ctx.lineTo(ox + R * 0.55, oy + R * 0.6); ctx.lineTo(ox - R * 0.55, oy + R * 0.6); ctx.closePath(); ctx.fill();
+
+    // sparks
+    for (const k of sparks) {
+      if (!REDUCED) k.p += 0.002 + k.s * 0.004 + level * 0.004;
+      if (k.p > 1) { k.p = 0; k.x = Math.random() * 2 - 1; }
+      const sx = px + k.x * hw * 0.3, sy = py - k.p * (py - oy) * 1.1;
+      ctx.fillStyle = k.x > 0.6 ? "rgba(255,209,102," + (1 - k.p) + ")" : "rgba(255,209,250," + (1 - k.p) * 0.9 + ")";
+      ctx.fillRect(sx, sy, 2.4 * DPR, 2.4 * DPR);
+    }
+
+    // outer glow
+    const g = ctx.createRadialGradient(ox, oy, R * 0.4, ox, oy, R * 2.3);
+    g.addColorStop(0, rgba(col, 0.35 + level * 0.25)); g.addColorStop(0.5, rgba(col, 0.07)); g.addColorStop(1, rgba(col, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ox, oy, R * 2.3, 0, Math.PI * 2); ctx.fill();
+
+    // wave radius function: round waves travelling around the ball
+    const amp = 0.025 + level * 0.14;
+    const wave = (th, i, base) => base * (1 + amp * (i ? 1 : 0.35) * (
+      0.55 * Math.sin(3 * th + t * 1.4 + i * 0.9) +
+      0.30 * Math.sin(5 * th - t * 2.1 + i * 1.7) +
+      0.15 * Math.sin(9 * th + t * 3.3 + i * 2.3)));
+    const blob = (i, base) => {
+      ctx.beginPath();
+      for (let k = 0; k <= 120; k++) {
+        const th = (k / 120) * Math.PI * 2, r = wave(th, i, base);
+        const x = ox + Math.cos(th) * r, y = oy + Math.sin(th) * r;
+        k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.closePath();
+    };
+
+    // wave rings around the ball
+    const ringCols = [[255, 107, 234], [180, 156, 255], [62, 230, 200], [122, 162, 255], [255, 209, 102]];
+    for (let i = 6; i >= 1; i--) {
+      const rc = ringCols[i % ringCols.length];
+      const mix = [0, 1, 2].map((j) => rc[j] * 0.55 + col[j] * 0.45);
+      ctx.save();
+      ctx.shadowColor = rgba(mix, 0.9); ctx.shadowBlur = 10 * DPR;
+      ctx.strokeStyle = rgba(mix, 0.75 - i * 0.09);
+      ctx.lineWidth = (2.2 - i * 0.18) * DPR;
+      blob(i, R * (1.04 + i * 0.075 + level * 0.06 * i));
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // the ball itself
+    ctx.save();
+    blob(0, R * (0.98 + level * 0.05));
+    const body = ctx.createRadialGradient(ox - R * 0.35, oy - R * 0.4, R * 0.05, ox, oy, R * 1.05);
+    body.addColorStop(0, "rgba(255,255,255,0.95)");
+    body.addColorStop(0.25, rgba(col, 0.95));
+    body.addColorStop(0.7, "#3A2088");
+    body.addColorStop(1, "#140934");
+    ctx.fillStyle = body;
+    ctx.shadowColor = rgba(col, 0.9); ctx.shadowBlur = 30 * DPR;
+    ctx.fill();
+    ctx.clip();
+    // inner flowing waves (gives the ball depth)
+    ctx.shadowBlur = 0;
+    for (let k = 0; k < 7; k++) {
+      const yy = oy - R + (k + 0.5) * (2 * R / 7);
+      ctx.strokeStyle = k % 2 ? "rgba(62,230,200,0.35)" : "rgba(255,209,250,0.35)";
+      ctx.lineWidth = 1.6 * DPR;
+      ctx.beginPath();
+      for (let x = -R; x <= R; x += R / 30) {
+        const y = yy + Math.sin(x / R * 4 + t * 2 + k) * R * (0.04 + level * 0.12) * Math.cos(x / R * 1.5);
+        x === -R ? ctx.moveTo(ox + x, y) : ctx.lineTo(ox + x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // bright core + highlight
+    const cr = R * (0.28 + level * 0.25);
+    const g2 = ctx.createRadialGradient(ox, oy, 0, ox, oy, cr);
+    g2.addColorStop(0, "rgba(255,255,255,0.9)"); g2.addColorStop(1, rgba(col, 0));
+    ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(ox, oy, cr, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.55)";
+    ctx.beginPath(); ctx.ellipse(ox - R * 0.38, oy - R * 0.48, R * 0.18, R * 0.09, -0.6, 0, Math.PI * 2); ctx.fill();
+
     requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
