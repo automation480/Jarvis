@@ -928,6 +928,18 @@
      ========================================================= */
   let tasks = [];
   try { tasks = JSON.parse(localStorage.getItem("croquette.tasks")) || []; } catch (e) {}
+  // one-time to-dos for the computer session (added once, then Louis can check or remove them freely)
+  try {
+    if (!localStorage.getItem("croquette.seed.cles")) {
+      ["Sur l'ordi : créer la clé Google (agenda + courriels)",
+       "Sur l'ordi : créer ElevenLabs + Cloudflare (belle voix)",
+       "Sur l'ordi : créer la clé Claude (vrai cerveau IA)"].forEach((t) => {
+        if (!tasks.some((x) => x.t === t)) tasks.push({ t, done: false });
+      });
+      localStorage.setItem("croquette.seed.cles", "1");
+      localStorage.setItem("croquette.tasks", JSON.stringify(tasks));
+    }
+  } catch (e) {}
   function saveTasks() { try { localStorage.setItem("croquette.tasks", JSON.stringify(tasks)); } catch (e) {} }
   function renderTasks() {
     const ul = $("tasks");
