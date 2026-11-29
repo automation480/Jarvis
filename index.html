@@ -223,6 +223,7 @@
     .mic { width: 58px; height: 58px; }
   }
 </style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 <div class="app">
@@ -252,9 +253,8 @@
         <div class="hint">Dis « rendez-vous chez le coiffeur le 4 décembre à 19h ». Croquette prépare l'événement dans Google Agenda, tu n'as qu'à l'enregistrer.</div>
         <div class="gcal-actions">
           <a class="btn" href="https://calendar.google.com/calendar/r/agenda" target="_blank" rel="noopener">Ouvrir Google Agenda</a>
-          <button class="btn" id="gcalLinkBtn" type="button">Afficher mon agenda ici</button>
+          <button class="btn" id="gConnectBtn" type="button">Connecter Google</button>
         </div>
-        <div id="gcalEmbed"></div>
       </div>
       <div class="panel">
         <h2>Tâches <small id="taskCount">0</small></h2>
@@ -616,12 +616,25 @@
       addTask(m[1].replace(/[.!?]$/, ""));
       return `C'est noté : ${m[1]}.`;
     }
-    if (/rendez.vous|rdv|rappel|agenda/.test(q) && /\d|demain|aujourd/.test(q)) {
+    const wantsEvent = /rendez.vous|rdv|rappel|rappelle|agenda|calendrier|planifie|reserve|booke|ajoute|mets|note|inscris|prevois/.test(q);
+    const hasWhen = /(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|demain|aujourd|ce soir)/.test(q) || /\d{1,2}\s*(h|heures?)\b/.test(q);
+    if (wantsEvent && hasWhen && !/\b(tache)\b/.test(q)) {
       const ev = parseEvent(raw);
       if (ev) {
+        if (gReady()) {
+          return gInsert(ev).then(() => {
+            gLoadEvents();
+            return `C'est fait ! ${ev.title}, ${fmtWhen(ev.at)}. C'est dans ton Google Agenda, ${remText(ev)}.`;
+          }).catch(() => {
+            addEvent(ev); showGcalPrompt(ev);
+            return `Je n'ai pas réussi à l'ajouter moi-même. Appuie sur « Enregistrer dans Google Agenda » pour le faire en un geste.`;
+          });
+        }
         addEvent(ev);
         showGcalPrompt(ev);
-        return `D'accord : ${ev.title}, ${fmtWhen(ev.at)}. Appuie sur « Enregistrer dans Google Agenda » pour le confirmer. Google t'enverra le rappel.`;
+        return GOOGLE_CLIENT_ID
+          ? `D'accord : ${ev.title}, ${fmtWhen(ev.at)}. Appuie sur « Connecter Google » une fois, et après je vais l'ajouter toute seule. Pour celui-là, appuie sur « Enregistrer dans Google Agenda ».`
+          : `D'accord : ${ev.title}, ${fmtWhen(ev.at)}. Appuie sur « Enregistrer dans Google Agenda » pour le confirmer.`;
       }
       return "J'ai pas compris la date. Essaie : rendez-vous chez le coiffeur le 4 décembre à 19 h.";
     }
@@ -646,7 +659,7 @@
     addLog("Toi", text, true);
     exchanges++;
     setState("thinking");
-    setTimeout(() => speak(reply(text)), 700);
+    setTimeout(() => Promise.resolve(reply(text)).then(speak), 700);
   }
 
   const history = [];
@@ -703,17 +716,36 @@
       if (d < new Date(now.getFullYear(), now.getMonth(), now.getDate())) d.setFullYear(d.getFullYear() + 1);
     } else if (/apres.demain/.test(q)) { d = new Date(now); d.setDate(d.getDate() + 2); }
     else if (/demain/.test(q)) { d = new Date(now); d.setDate(d.getDate() + 1); }
-    else if (/aujourd/.test(q)) { d = new Date(now); }
+    else if (/aujourd|ce soir/.test(q)) { d = new Date(now); }
     if (!d) return null;
     const tm = q.match(/(\d{1,2})\s*(?:h|heures?|:)\s*(\d{2})?/);
     d.setHours(tm ? +tm[1] : 9, tm && tm[2] ? +tm[2] : 0, 0, 0);
     // title: what's after "rendez-vous" up to the date
-    let title = raw.replace(/.*?(rendez[- ]vous|rdv|rappel)\s*/i, "")
-      .replace(/\s*(le\s+\d|pour le\s+\d|demain|après-demain|apres-demain|aujourd'hui|à\s*\d|a\s*\d|\d{1,2}\s*(h|:)).*$/i, "")
-      .replace(/^(pour|de)\s+(aller\s+)?/i, "").trim();
+    const REM = /(?:\s*,)?(?:\s+et)?(?:\s+avec)?(?:\s+(?:un|des|un autre))?\s+rappels?\s+(?:\d+\s*(?:h|heures?|min\w*)\s*(?:d'|d\s)?avant|(?:le|ce|du)\s+matin(?:\s+m[êe]me)?|la\s+veille)/gi;
+    const REM2 = /(?:\s*,)?(?:\s+et)?(?:\s+(?:un autre|un))?\s+(?:\d+\s*(?:h|heures?|min\w*)\s*(?:d'|d\s)?avant|la\s+veille|le\s+matin\s+m[êe]me)/gi;
+    let title = (" " + raw)
+      .replace(REM, "").replace(REM, "").replace(REM2, "")
+      .replace(/\s*(dans|à|a|sur)\s+(mon|ma)\s+(agenda|calendrier)\b/ig, "")
+      .replace(/^.*?\b(rendez[- ]vous|rdv)\b\s*/i, "")
+      .replace(/^\s*(peux[- ]tu|pourrais[- ]tu|croquette,?|s'il te plait|svp)\s*/ig, "")
+      .replace(/^\s*(ajoute|ajouter|mets|mettre|note|noter|planifie|réserve|reserve|booke|inscris|prévois|prevois|donne[- ]moi|rappelle[- ]moi|fais[- ]moi|mets[- ]moi|ajoute[- ]moi|note[- ]moi|prends[- ]moi)(?=\s|$)\s*(?:moi\s+)?(?:(?:un|une|le|la|les|de|du|des)\s+|d'|l')?/i, "")
+      .replace(/^\s*rappels?\s+/i, "")
+      .replace(/\s*(le\s+\d|pour le\s+\d|demain|après-demain|apres-demain|aujourd'hui|ce soir|à\s*\d|a\s*\d|\d{1,2}\s*(h|:)).*$/i, "")
+      .replace(/^\s*(pour|de)\s+(aller\s+)?/i, "")
+      .replace(/^\s*(le|la|les|l')\s*(?=\S)/i, "").trim();
     if (!title) title = "Rendez-vous";
     title = title.charAt(0).toUpperCase() + title.slice(1);
-    return { title, at: d.getTime(), r60: false, r0: false };
+    // reminders: "rappel 1 h avant", "30 min avant", "le matin", "la veille"
+    const rem = []; let morningLabel = null;
+    for (const mm of q.matchAll(/(\d+)\s*(h|heures?|min|minutes?)\s*(d'|d )?avant/g)) rem.push(+mm[1] * (/^h/.test(mm[2]) ? 60 : 1));
+    if (/(rappel|rappelle)[^.]*\b(le matin|ce matin|du matin)\b/.test(q) || /\ble matin meme\b/.test(q)) {
+      const morning = new Date(d); morning.setHours(8, 0, 0, 0);
+      const mins = Math.round((d - morning) / 60000);
+      if (mins > 0) { rem.push(mins); morningLabel = mins; }
+    }
+    if (/la veille/.test(q)) rem.push(24 * 60);
+    // strip reminder words from the title
+    return { title, at: d.getTime(), r60: false, r0: false, reminders: [...new Set(rem)].slice(0, 5), morning: morningLabel };
   }
   // Google Calendar "new event" link, prefilled. Google handles the reminder.
   function gcalUrl(ev) {
@@ -738,27 +770,75 @@
     box.textContent = "Enregistrer dans Google Agenda : " + ev.title;
     box.onclick = () => setTimeout(() => box.remove(), 300);
   }
-  // Optional: show the person's own Google Calendar (they must be signed in to Google in this browser)
-  function renderEmbed() {
-    let id = null; try { id = localStorage.getItem("croquette.gcal"); } catch (e) {}
-    const box = $("gcalEmbed");
-    box.innerHTML = "";
-    if (!id) return;
-    const f = document.createElement("iframe");
-    f.className = "gcal-frame";
-    f.src = "https://calendar.google.com/calendar/embed?mode=AGENDA&showTitle=0&showPrint=0&showTabs=0&showCalendars=0&src=" +
-      encodeURIComponent(id) + "&ctz=" + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone);
-    box.appendChild(f);
-    $("gcalLinkBtn").textContent = "Changer d'agenda";
+  /* ---------- Google connection (Calendar) ----------
+     GOOGLE_CLIENT_ID is a PUBLIC identifier from Google Cloud, not a secret:
+     it is safe in a public repo. The access token stays only on this device. */
+  const GOOGLE_CLIENT_ID = "";
+  const G_SCOPE = "https://www.googleapis.com/auth/calendar.events";
+  let gTok = null, gExp = 0, gClient = null;
+  try { const t = JSON.parse(localStorage.getItem("croquette.gtok")); if (t && t.exp > Date.now()) { gTok = t.tok; gExp = t.exp; } } catch (e) {}
+  const gReady = () => !!gTok && Date.now() < gExp - 60e3;
+  function gConnect() {
+    if (!GOOGLE_CLIENT_ID) { speak("La connexion Google n'est pas encore configurée. Claude va s'en occuper avec toi."); return; }
+    if (!window.google || !google.accounts) { speak("Google n'est pas encore chargé, réessaie dans quelques secondes."); return; }
+    if (!gClient) gClient = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID, scope: G_SCOPE,
+      callback: (r) => {
+        if (!r.access_token) return;
+        gTok = r.access_token; gExp = Date.now() + (r.expires_in || 3600) * 1000;
+        try { localStorage.setItem("croquette.gtok", JSON.stringify({ tok: gTok, exp: gExp })); } catch (e) {}
+        renderGState(); gLoadEvents();
+        speak("C'est connecté ! Je peux maintenant ajouter tes rendez-vous toute seule.");
+      },
+    });
+    gClient.requestAccessToken({ prompt: gTok ? "" : "consent" });
   }
-  $("gcalLinkBtn").addEventListener("click", () => {
-    const id = (window.prompt("Ton adresse Gmail (pour afficher ton Google Agenda ici) :") || "").trim();
-    if (!id) return;
-    try { localStorage.setItem("croquette.gcal", id); } catch (e) {}
-    renderEmbed();
-  });
-  renderEmbed();
+  function renderGState() {
+    const b = $("gConnectBtn");
+    b.textContent = gReady() ? "Google connecté ✓" : (gTok ? "Reconnecter Google" : "Connecter Google");
+  }
+  async function gFetch(path, opts = {}) {
+    const r = await fetch("https://www.googleapis.com/calendar/v3/" + path, {
+      ...opts, headers: { Authorization: "Bearer " + gTok, "Content-Type": "application/json" },
+    });
+    if (r.status === 401) { gExp = 0; renderGState(); }
+    if (!r.ok) throw new Error("google " + r.status);
+    return r.json();
+  }
+  function gInsert(ev) {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return gFetch("calendars/primary/events", { method: "POST", body: JSON.stringify({
+      summary: ev.title,
+      start: { dateTime: new Date(ev.at).toISOString(), timeZone: tz },
+      end: { dateTime: new Date(ev.at + 3600e3).toISOString(), timeZone: tz },
+      description: "Ajouté par Croquette",
+      reminders: ev.reminders && ev.reminders.length
+        ? { useDefault: false, overrides: ev.reminders.map((m) => ({ method: "popup", minutes: m })) }
+        : { useDefault: true },
+    }) });
+  }
+  async function gLoadEvents() {
+    if (!gReady()) return;
+    try {
+      const d = await gFetch("calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=8&timeMin=" + encodeURIComponent(new Date().toISOString()));
+      events = (d.items || []).filter((e) => e.start).map((e) => ({
+        title: e.summary || "(sans titre)",
+        at: new Date(e.start.dateTime || e.start.date + "T00:00:00").getTime(),
+        google: true, r60: true, r0: true,
+      }));
+      renderAgenda(); renderBrief();
+    } catch (e) {}
+  }
+  $("gConnectBtn").addEventListener("click", gConnect);
+  renderGState();
+  gLoadEvents();
 
+  function remText(ev) {
+    if (!ev.reminders || !ev.reminders.length) return "avec ton rappel habituel";
+    const f = (m) => m === ev.morning ? "le matin à 8 h" : m % 1440 === 0 ? (m === 1440 ? "la veille" : m / 1440 + " jours avant")
+      : m >= 60 && m % 60 === 0 ? `${m / 60} h avant` : m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} avant` : `${m} min avant`;
+    return "avec un rappel " + ev.reminders.map(f).join(" et un autre ");
+  }
   function fmtWhen(t) {
     const d = new Date(t);
     return d.toLocaleDateString("fr-CA", { weekday: "long", day: "numeric", month: "long" }) + " à " +
@@ -770,7 +850,7 @@
     const ex = new Date(); ex.setDate(ex.getDate() + 1); ex.setHours(10, 0, 0, 0);
     events = [{ title: "Exemple : appel fournisseur", at: ex.getTime(), r60: false, r0: false }];
   }
-  function saveEvents() { try { localStorage.setItem("croquette.events", JSON.stringify(events)); } catch (e) {} }
+  function saveEvents() { if (events.some((e) => e.google)) return; try { localStorage.setItem("croquette.events", JSON.stringify(events)); } catch (e) {} }
   function addEvent(ev) { events.push(ev); events.sort((a, b) => a.at - b.at); saveEvents(); renderAgenda(); }
   function renderAgenda() {
     const ul = $("agenda"); ul.innerHTML = "";
@@ -778,10 +858,11 @@
     upcoming.forEach((ev) => {
       const d = new Date(ev.at);
       const li = document.createElement("li");
-      li.innerHTML = `<div class="when"></div><div><div class="t"></div><div class="bell">Rappel par Google Agenda</div></div><button class="del" aria-label="Supprimer">×</button>`;
+      li.innerHTML = `<div class="when"></div><div><div class="t"></div><div class="bell">${ev.google ? "Google Agenda" : "À confirmer"}</div></div><button class="del" aria-label="Supprimer">×</button>`;
       li.querySelector(".when").innerHTML = `${d.toLocaleDateString("fr-CA", { month: "short" })}<b>${d.getDate()}</b>`;
       li.querySelector(".t").textContent = ev.title + " · " + d.toLocaleTimeString("fr-CA", { hour: "numeric", minute: "2-digit" });
-      li.querySelector(".del").onclick = () => { events.splice(events.indexOf(ev), 1); saveEvents(); renderAgenda(); };
+      if (ev.google) li.querySelector(".del").remove();
+      else li.querySelector(".del").onclick = () => { events.splice(events.indexOf(ev), 1); saveEvents(); renderAgenda(); };
       ul.appendChild(li);
     });
     if (!upcoming.length) ul.innerHTML = `<li style="grid-template-columns:1fr"><span class="hint" style="margin:0">Rien de prévu.</span></li>`;
