@@ -655,7 +655,7 @@
     if (opts.afterMic && IOS) setTimeout(go, 400); else go();
     // if nothing came out, say why
     setTimeout(() => {
-      if (!started) {
+      if (!started && $("said").textContent === text) {
         setState("idle");
         $("said").textContent = text + "  (Je n'arrive pas à parler à voix haute : vérifie le bouton silence sur le côté de ton iPhone et monte le volume.)";
       }
@@ -679,6 +679,22 @@
     "Qu'est-ce qu'un canif ? Un petit fien.",
     "J'ai essayé de faire une blague sur le wifi, mais j'ai pas eu de connexion avec le public.",
   ];
+  const STOP = new Set("la le les de des du un une et a au aux ca cela ce cette c est fait fini finie termine terminee complete coche cocher enleve enlever supprime supprimer retire retirer efface effacer ote oter tache taches ma mon mes dans liste croquette stp svp s il te plait peux tu j ai je moi pour avec sur en regle reglee".split(" "));
+  function findTask(q) {
+    const words = q.replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w));
+    const norm = (x) => x.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    if (!tasks.length) return "none";
+    if (!words.length) return tasks.length === 1 ? tasks[0] : "many";
+    let best = null, bestScore = 0, tie = false;
+    for (const t of tasks) {
+      const tw = norm(t.t).replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w));
+      let sc = 0;
+      for (const w of words) if (tw.some((x) => x === w || (w.length >= 4 && (x.startsWith(w.slice(0, 4)) || w.startsWith(x.slice(0, 4)))))) sc++;
+      if (sc > bestScore) { best = t; bestScore = sc; tie = false; } else if (sc && sc === bestScore) tie = true;
+    }
+    if (!best) return "none";
+    return tie ? "many" : best;
+  }
   function reply(raw) {
     const q = raw.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
     const now = new Date();
@@ -696,6 +712,28 @@
       return setPlace(city).then((g) => g
         ? `C'est fait ! Ta localisation est maintenant ${g.name}${g.admin1 ? ", " + g.admin1 : ""}.`
         : `Je ne trouve pas « ${city} ». Essaie avec le nom exact de la ville.`).catch(() => "Je n'arrive pas à changer la ville pour l'instant.");
+    }
+    // remove / check off tasks by voice: "la voix de Croquette, c'est fait, enlève ça"
+    const wantsRemove = /\b(enleve|enlever|supprime|supprimer|retire|retirer|efface|effacer|ote|oter)\b/.test(q);
+    const wantsDone = /\b(c.est fait|fait|fini|finie|termine|terminee|complete|coche|cocher|regle|reglee)\b/.test(q);
+    if ((wantsRemove || wantsDone) && !(/rendez.vous|rdv|calendrier/.test(q) && /\d/.test(q))) {
+      if (/(toutes? (les|mes) taches|vide (ma|la) liste)/.test(q) && wantsRemove) {
+        const n = tasks.length; tasks.length = 0; saveTasks(); renderTasks(); renderBrief();
+        return n ? `J'ai vidé ta liste : ${n} tâche${n > 1 ? "s" : ""} enlevée${n > 1 ? "s" : ""}.` : "Ta liste était déjà vide.";
+      }
+      if (/(taches? (faites|terminees|finies|cochees))/.test(q) && wantsRemove) {
+        const before = tasks.length; tasks = tasks.filter((x) => !x.done); saveTasks(); renderTasks(); renderBrief();
+        return `J'ai enlevé ${before - tasks.length} tâche${before - tasks.length > 1 ? "s" : ""} terminée${before - tasks.length > 1 ? "s" : ""}.`;
+      }
+      const t = findTask(q);
+      if (t === "none") return tasks.length ? "Je ne trouve pas cette tâche. Dis-moi quelques mots de son nom." : "Ta liste de tâches est vide.";
+      if (t === "many") return "Laquelle ? Dis-moi quelques mots de son nom.";
+      if (wantsRemove) {
+        tasks.splice(tasks.indexOf(t), 1); saveTasks(); renderTasks(); renderBrief();
+        return `C'est enlevé : ${t.t}.`;
+      }
+      t.done = true; saveTasks(); renderTasks(); renderBrief();
+      return `Bravo ! J'ai coché : ${t.t}.`;
     }
     const wantsEvent = /rendez.vous|rdv|rappel|rappelle|agenda|calendrier|planifie|reserve|booke|ajoute|mets|note|inscris|prevois/.test(q);
     const hasWhen = /(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|demain|aujourd|ce soir)/.test(q) || /\d{1,2}\s*(h|heures?)\b/.test(q);
