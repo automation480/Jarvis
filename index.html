@@ -995,7 +995,37 @@
   loadWeather(); setInterval(loadWeather, 15 * 60 * 1000);
 
   // let the page be driven for previews: ?state=speaking
+  /* ---------- greeting each time the app is opened ---------- */
+  function greetingText() {
+    const h = new Date().getHours();
+    const hi = h < 12 ? "Bon matin Louis !" : h < 18 ? "Salut Louis !" : "Bonsoir Louis !";
+    return hi + " Qu'est-ce que je peux faire pour toi ?";
+  }
+  let greetPending = false;
+  function greet() {
+    const t = greetingText();
+    if (IOS && !speechUnlocked) {
+      // iPhone won't let the page talk before a tap: show it now, say it on the first tap
+      $("said").textContent = t;
+      greetPending = true;
+      return;
+    }
+    speak(t);
+  }
+  document.addEventListener("pointerdown", (e) => {
+    if (!greetPending) return;
+    greetPending = false;
+    if (e.target.closest && e.target.closest("#micBtn, #sayForm, input, button, a")) return; // they're already acting
+    speak(greetingText());
+  }, { passive: true });
+  let hiddenAt = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (hiddenAt && Date.now() - hiddenAt > 5 * 60e3 && state === "idle") greet();
+  });
+
   const qs = new URLSearchParams(location.search).get("state");
+  if (!qs) setTimeout(greet, 800);
   if (qs && COLORS[qs]) { setState(qs); if (qs === "speaking") $("said").textContent = "Salut Louis ! Qu'est-ce que je peux faire pour toi ?"; }
 })();
 </script>
