@@ -693,7 +693,7 @@
 
   let lastStart = 0;
   /* ---------- premium voice (ElevenLabs) through a relay ----------
-     TTS_URL is the address of the relay (see relais/voix-elevenlabs.js). It is public:
+     TTS_URL is the address of the relay's /voix route (see relais/croquette.js). It is public:
      the ElevenLabs key stays secret inside the relay. Empty = use the phone's own voice. */
   const TTS_URL = "";
   let ttsCtx = null, ttsSrc = null;
@@ -873,7 +873,38 @@
     if (/merci/.test(q)) return "Avec plaisir, Louis !";
     if (/qui es.tu|t.es qui|ton nom/.test(q)) return "Je suis Croquette, ton assistante personnelle. Je commence à peine, mais j'apprends vite.";
     if (/bonjour|salut|allo|hey|bonsoir/.test(q)) return now.getHours() < 12 ? "Bon matin Louis ! Qu'est-ce que je peux faire pour toi ?" : "Salut Louis ! Qu'est-ce que je peux faire pour toi ?";
-    return "Je ne sais pas encore faire ça. Pour l'instant je connais l'heure, la météo, ton agenda, tes tâches, ta journée et quelques blagues.";
+    return askAI(raw);
+  }
+
+  /* ---------- real AI (Claude) through the relay's /cerveau route ----------
+     AI_URL is public: the Claude key stays secret inside the relay (relais/croquette.js).
+     Local commands above (tasks, agenda, city…) always go first; everything else comes here. */
+  const AI_URL = "";
+  const aiHist = [];
+  function askAI(raw) {
+    if (!AI_URL) return "Je ne sais pas encore répondre à ça. Mon vrai cerveau d'IA sera branché lors de ta session sur l'ordi. En attendant, je connais l'heure, la météo, ton agenda, tes tâches et ta journée.";
+    const now = new Date();
+    const contexte = `on est le ${now.toLocaleDateString("fr-CA", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}, il est ${now.toLocaleTimeString("fr-CA", { hour: "numeric", minute: "2-digit" })}, Louis est à ${$("wxCity").textContent}.`;
+    aiHist.push({ role: "user", content: raw });
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 45000);
+    return fetch(AI_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: aiHist.slice(-12), contexte }),
+      signal: ctrl.signal,
+    })
+      .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
+      .then(({ ok, d }) => {
+        if (!ok || !d.texte) throw new Error(d.erreur || "no answer");
+        aiHist.push({ role: "assistant", content: d.texte });
+        return d.texte;
+      })
+      .catch(() => {
+        aiHist.pop();
+        return "Je n'arrive pas à rejoindre mon cerveau en ce moment. Vérifie ta connexion et réessaie dans un instant.";
+      })
+      .finally(() => clearTimeout(timer));
   }
   function handleUser(text) {
     addLog("Toi", text, true);
