@@ -137,7 +137,22 @@
   }
   .core-head { align-self: stretch; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .core-head h2 { font-family: var(--head); font-size: 13px; letter-spacing: .16em; color: var(--muted); font-weight: 600; }
-  #orb { width: 100%; max-width: 620px; aspect-ratio: 1 / 1; display: block; }
+  .stage { position: relative; width: 100%; max-width: 620px; aspect-ratio: 1 / 1; }
+  #orb { width: 100%; height: 100%; display: block; }
+  .qg-bots { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  @keyframes qg-tap { to { transform: translateY(-5px); } }
+  .qg-bots .tap { animation: qg-tap .2s ease-in-out infinite alternate; }
+  .qg-bots .tap2 { animation: qg-tap .2s ease-in-out infinite alternate-reverse; }
+  @keyframes qg-blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+  .qg-bots .eye { transform-box: fill-box; transform-origin: 50% 50%; animation: qg-blink 4.2s infinite; }
+  @keyframes qg-glow { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+  .qg-bots .glow { animation: qg-glow 1.8s ease-in-out infinite; }
+  .qg-bots .glow2 { animation: qg-glow 2.6s ease-in-out infinite; }
+  .qg-bots .pulse { animation: qg-glow 1.4s ease-in-out infinite; }
+  @keyframes qg-steam { 0% { transform: translateY(0); opacity: 0; } 30% { opacity: .7; } 100% { transform: translateY(-14px); opacity: 0; } }
+  .qg-bots .steam { animation: qg-steam 2.2s ease-out infinite; }
+  @keyframes qg-float { 0%, 100% { transform: translate(34px, -205px); } 50% { transform: translate(34px, -213px); } }
+  .qg-bots .float { animation: qg-float 2.4s ease-in-out infinite; }
   .core-label { margin-top: -18px; text-align: center; min-height: 54px; display: flex; flex-direction: column; align-items: center; }
   .core-label .state { font-family: var(--head); font-size: 13px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--pink); }
   .core-label .said { font-size: 18px; line-height: 1.4; margin-top: 8px; max-width: 520px; text-wrap: balance; }
@@ -165,13 +180,13 @@
     main { grid-template-columns: 1fr; }
     .brand h1 { font-size: 32px; }
     .clock-top, #coreHint { display: none; }
-    #orb { max-width: 420px; }
+    .stage { max-width: 420px; }
     .dock { position: fixed; left: 0; right: 0; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); background: rgba(7,2,26,.94); border-top: 1.5px solid var(--line); }
     .app { padding-bottom: 110px; }
     .mic { width: 56px; height: 56px; }
     .say .btn { display: none; }
   }
-  @media (prefers-reduced-motion: reduce) { .mic.on { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .mic.on, .qg-bots * { animation: none !important; } }
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -220,7 +235,60 @@
 
     <section class="core" aria-label="Croquette">
       <div class="core-head"><h2>LE QG · CROQUETTE</h2><span class="hint" id="coreHint">Touche le micro pour lui parler</span></div>
+      <div class="stage">
       <canvas id="orb" aria-label="Sphère de Croquette qui ondule quand elle écoute ou parle"></canvas>
+      <svg class="qg-bots" viewBox="0 0 1000 1000" aria-hidden="true">
+<defs>
+<filter id="qg-neon-s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" result="b"></feGaussianBlur><feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter>
+<g id="qg-desk">
+<path d="M-90 -53 V-14 M26 17 V54 M90 -23 V14" stroke="#1A0C40" stroke-width="6" stroke-linecap="round"></path>
+<polygon points="-95.3,-61 26,9 26,17 -95.3,-53" fill="#241255"></polygon>
+<polygon points="26,9 95.3,-31 95.3,-23 26,17" fill="#2E1868"></polygon>
+<polygon points="-26,-101 95.3,-31 26,9 -95.3,-61" fill="#3A2088" stroke="#B07CFF" stroke-width="1.5"></polygon>
+<polygon class="pulse" points="-4.3,-78.5 56.3,-43.5 39,-33.5 -21.7,-68.5" fill="#FF4FD8" filter="url(#qg-neon-s)"></polygon>
+<g class="tap"><path d="M14 -86 L8 -64" stroke="#F4F0FF" stroke-width="8" stroke-linecap="round"></path></g>
+<g class="tap2"><path d="M54 -86 L36 -52" stroke="#F4F0FF" stroke-width="8" stroke-linecap="round"></path></g>
+<rect x="59" y="-40" width="11" height="12" rx="2" fill="#F4F0FF"></rect><ellipse cx="64.5" cy="-40" rx="5.5" ry="2" fill="#C9B8FF"></ellipse><path class="steam" d="M63 -46 q3 -5 0 -10" stroke="#F4F0FF" stroke-width="1.5" fill="none"></path>
+</g>
+<g id="qg-robot">
+<line x1="0" y1="-104" x2="0" y2="-114" stroke="#D9CCFF" stroke-width="3"></line>
+<rect x="-24" y="-60" width="48" height="56" rx="22" fill="#6B3BEA"></rect>
+<circle class="glow2" cx="0" cy="-36" r="6" fill="#F4F0FF"></circle>
+<rect x="-28" y="-104" width="56" height="42" rx="20" fill="#F4F0FF"></rect>
+<rect x="-21" y="-96" width="42" height="24" rx="12" fill="#120828"></rect>
+</g>
+</defs>
+<g transform="translate(130,600) scale(0.85)">
+  <g>
+  <g transform="translate(34,-38)"><use href="#qg-robot"></use><circle class="glow" cx="0" cy="-118" r="5" fill="#3EE6C8"></circle><rect x="-33" y="-92" width="8" height="18" rx="4" fill="#3EE6C8"></rect><rect x="25" y="-92" width="8" height="18" rx="4" fill="#3EE6C8"></rect><rect class="eye" x="-14" y="-90" width="9" height="12" rx="4.5" fill="#3EE6C8"></rect><rect class="eye" x="5" y="-90" width="9" height="12" rx="4.5" fill="#3EE6C8"></rect></g>
+  <use href="#qg-desk"></use>
+  <polyline points="-95.3,-61 26,9 95.3,-31" stroke="#3EE6C8" stroke-width="2" fill="none" filter="url(#qg-neon-s)"></polyline>
+  </g>
+  <g class="float" transform="translate(34,-205)"><rect x="-62" y="-22" width="124" height="40" rx="20" fill="#0D0626" stroke="#3EE6C8" stroke-width="3"></rect><text x="0" y="6" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-size="22" font-weight="700" fill="#3EE6C8">Agenda</text></g>
+</g><g transform="translate(870,600) scale(0.85)">
+  <g transform="scale(-1,1)">
+  <g transform="translate(34,-38)"><use href="#qg-robot"></use><circle class="glow" cx="0" cy="-118" r="5" fill="#FF6BEA"></circle><rect x="-33" y="-92" width="8" height="18" rx="4" fill="#FF6BEA"></rect><rect x="25" y="-92" width="8" height="18" rx="4" fill="#FF6BEA"></rect><rect class="eye" x="-14" y="-90" width="9" height="12" rx="4.5" fill="#FF6BEA"></rect><rect class="eye" x="5" y="-90" width="9" height="12" rx="4.5" fill="#FF6BEA"></rect></g>
+  <use href="#qg-desk"></use>
+  <polyline points="-95.3,-61 26,9 95.3,-31" stroke="#FF6BEA" stroke-width="2" fill="none" filter="url(#qg-neon-s)"></polyline>
+  </g>
+  <g class="float" transform="translate(34,-205)"><rect x="-62" y="-22" width="124" height="40" rx="20" fill="#0D0626" stroke="#FF6BEA" stroke-width="3"></rect><text x="0" y="6" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-size="22" font-weight="700" fill="#FF6BEA">Courriels</text></g>
+</g><g transform="translate(205,900) scale(0.85)">
+  <g>
+  <g transform="translate(34,-38)"><use href="#qg-robot"></use><circle class="glow" cx="0" cy="-118" r="5" fill="#FFC857"></circle><rect x="-33" y="-92" width="8" height="18" rx="4" fill="#FFC857"></rect><rect x="25" y="-92" width="8" height="18" rx="4" fill="#FFC857"></rect><rect class="eye" x="-14" y="-90" width="9" height="12" rx="4.5" fill="#FFC857"></rect><rect class="eye" x="5" y="-90" width="9" height="12" rx="4.5" fill="#FFC857"></rect></g>
+  <use href="#qg-desk"></use>
+  <polyline points="-95.3,-61 26,9 95.3,-31" stroke="#FFC857" stroke-width="2" fill="none" filter="url(#qg-neon-s)"></polyline>
+  </g>
+  <g class="float" transform="translate(34,-205)"><rect x="-62" y="-22" width="124" height="40" rx="20" fill="#0D0626" stroke="#FFC857" stroke-width="3"></rect><text x="0" y="6" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-size="22" font-weight="700" fill="#FFC857">Tâches</text></g>
+</g><g transform="translate(795,900) scale(0.85)">
+  <g transform="scale(-1,1)">
+  <g transform="translate(34,-38)"><use href="#qg-robot"></use><circle class="glow" cx="0" cy="-118" r="5" fill="#7AA2FF"></circle><rect x="-33" y="-92" width="8" height="18" rx="4" fill="#7AA2FF"></rect><rect x="25" y="-92" width="8" height="18" rx="4" fill="#7AA2FF"></rect><rect class="eye" x="-14" y="-90" width="9" height="12" rx="4.5" fill="#7AA2FF"></rect><rect class="eye" x="5" y="-90" width="9" height="12" rx="4.5" fill="#7AA2FF"></rect></g>
+  <use href="#qg-desk"></use>
+  <polyline points="-95.3,-61 26,9 95.3,-31" stroke="#7AA2FF" stroke-width="2" fill="none" filter="url(#qg-neon-s)"></polyline>
+  </g>
+  <g class="float" transform="translate(34,-205)"><rect x="-62" y="-22" width="124" height="40" rx="20" fill="#0D0626" stroke="#7AA2FF" stroke-width="3"></rect><text x="0" y="6" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-size="22" font-weight="700" fill="#7AA2FF">Météo</text></g>
+</g>
+</svg>
+      </div>
       <div class="core-label">
         <div class="state" id="stateLabel">En veille</div>
         <div class="said" id="said">Touche le micro et parle-moi.</div>
@@ -358,8 +426,26 @@
     ctx.lineCap = "round"; ctx.lineJoin = "round";
 
     // ---- isometric neon platform (the "carré")
-    const px = c, py = S * 0.73, hw = S * 0.4, hh = S * 0.19, depth = S * 0.035;
+    const px = c, py = S * 0.72, hw = S * 0.29, hh = S * 0.145, depth = S * 0.03;
     const P = (u, v) => [px + (u - v) * hw, py + (u + v - 1) * hh]; // u,v in 0..1 across the square
+    // wide floor grid (the QG room)
+    ctx.save();
+    ctx.strokeStyle = "rgba(123,60,255,0.12)"; ctx.lineWidth = 1 * DPR;
+    const Q = (u, v) => [px + (u - v) * hw, py + (u + v - 1) * hh];
+    for (let k = -6; k <= 7; k++) {
+      ctx.beginPath(); ctx.moveTo(...Q(k / 4, -1.6)); ctx.lineTo(...Q(k / 4, 2.6)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(...Q(-1.6, k / 4)); ctx.lineTo(...Q(2.6, k / 4)); ctx.stroke();
+    }
+    ctx.restore();
+    // data flowing from each robot's desk to Croquette
+    const desks = [[0.13, 0.57, "#3EE6C8"], [0.87, 0.57, "#FF6BEA"], [0.205, 0.87, "#FFC857"], [0.795, 0.87, "#7AA2FF"]];
+    ctx.save();
+    ctx.lineWidth = 3 * DPR; ctx.setLineDash([5 * DPR, 10 * DPR]); ctx.lineDashOffset = -t * 30 * DPR;
+    for (const [dx, dy, dc] of desks) {
+      ctx.strokeStyle = dc; ctx.globalAlpha = 0.75;
+      ctx.beginPath(); ctx.moveTo(dx * S, dy * S); ctx.lineTo(px, py); ctx.stroke();
+    }
+    ctx.restore();
     // side faces
     ctx.fillStyle = "#1C0B45";
     ctx.beginPath(); ctx.moveTo(...P(0, 1)); ctx.lineTo(...P(1, 1)); ctx.lineTo(P(1, 1)[0], P(1, 1)[1] + depth); ctx.lineTo(P(0, 1)[0], P(0, 1)[1] + depth); ctx.fill();
@@ -391,7 +477,7 @@
     ctx.restore();
 
     // ---- orb position
-    const ox = c, oy = S * 0.36 + Math.sin(t * 1.1) * S * 0.008, R = S * 0.19;
+    const ox = c, oy = S * 0.4 + Math.sin(t * 1.1) * S * 0.008, R = S * 0.16;
 
     // beam from the platform up to the orb
     const bg = ctx.createLinearGradient(0, py, 0, oy);
