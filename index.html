@@ -158,6 +158,7 @@
   .mails li { padding: 6px 8px; border-left: 2px solid var(--line-strong); background: rgba(95,212,255,.04); }
   .mails li .top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
   .mails li .subj { font-size: 16px; }
+  .mail-link { color: inherit; text-decoration: none; display: block; }
   .prio { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; padding: 0 6px; border: 1px solid; }
   .prio.p1 { color: var(--rose); } .prio.p2 { color: var(--amber); } .prio.p3 { color: var(--muted); }
   .gcal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -256,7 +257,7 @@
         <div class="hint">Dis « rendez-vous chez le coiffeur le 4 décembre à 19h ». Croquette prépare l'événement dans Google Agenda, tu n'as qu'à l'enregistrer.</div>
         <div class="gcal-actions">
           <a class="btn" href="https://calendar.google.com/calendar/r/agenda" target="_blank" rel="noopener">Ouvrir Google Agenda</a>
-          <button class="btn" id="gConnectBtn" type="button">Connecter Google</button>
+          <button class="btn g-connect" id="gConnectBtn" type="button">Connecter Google</button>
         </div>
       </div>
       <div class="panel">
@@ -298,22 +299,20 @@
         <div class="hint">Sur iPhone, tu peux télécharger de plus belles voix : Réglages → Accessibilité → Contenu énoncé → Voix → Français (Canada).</div>
       </div>
       <div class="panel">
-        <h2>Courriels importants <small>Gmail</small></h2>
+        <h2>Courriels importants <small id="mailCount">Gmail</small></h2>
         <ul class="mails" id="mails"></ul>
-        <div class="hint">Exemples pour montrer le look. Le vrai résumé de ton Gmail, classé par importance, c'est Croquette (Claude) qui le fait.</div>
         <div class="gcal-actions">
-          <a class="btn" href="https://mail.google.com/mail/u/0/#imp" target="_blank" rel="noopener">Ouvrir mes courriels importants</a>
+          <button class="btn g-connect" type="button">Connecter Google</button>
+          <a class="btn" href="https://mail.google.com/mail/u/0/#imp" target="_blank" rel="noopener">Ouvrir Gmail</a>
         </div>
       </div>
       <div class="panel">
         <h2>Projets <small>Bientôt branchés</small></h2>
         <div class="project">
-          <div class="row"><span>Dropshipping</span><span class="tag">À connecter</span></div>
-          <div class="bar"><i style="width:35%"></i></div>
+          <div class="row"><span>Dropshipping</span><span class="tag">À venir</span></div>
         </div>
         <div class="project">
-          <div class="row"><span>Prospection</span><span class="tag">À connecter</span></div>
-          <div class="bar"><i style="width:20%"></i></div>
+          <div class="row"><span>Prospection</span><span class="tag">À venir</span></div>
         </div>
       </div>
     </section>
@@ -759,7 +758,6 @@
      ========================================================= */
   let tasks = [];
   try { tasks = JSON.parse(localStorage.getItem("croquette.tasks")) || []; } catch (e) {}
-  if (!tasks.length) tasks = [{ t: "Connecter mon agenda", done: false }, { t: "Choisir la voix de Croquette", done: false }];
   function saveTasks() { try { localStorage.setItem("croquette.tasks", JSON.stringify(tasks)); } catch (e) {} }
   function renderTasks() {
     const ul = $("tasks");
@@ -856,7 +854,8 @@
      GOOGLE_CLIENT_ID is a PUBLIC identifier from Google Cloud, not a secret:
      it is safe in a public repo. The access token stays only on this device. */
   const GOOGLE_CLIENT_ID = "";
-  const G_SCOPE = "https://www.googleapis.com/auth/calendar.events";
+  // one Google connection gives: calendar (read + add events) and Gmail (read only, never sends or deletes)
+  const G_SCOPE = "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/gmail.readonly";
   let gTok = null, gExp = 0, gClient = null;
   try { const t = JSON.parse(localStorage.getItem("croquette.gtok")); if (t && t.exp > Date.now()) { gTok = t.tok; gExp = t.exp; } } catch (e) {}
   const gReady = () => !!gTok && Date.now() < gExp - 60e3;
@@ -869,18 +868,19 @@
         if (!r.access_token) return;
         gTok = r.access_token; gExp = Date.now() + (r.expires_in || 3600) * 1000;
         try { localStorage.setItem("croquette.gtok", JSON.stringify({ tok: gTok, exp: gExp })); } catch (e) {}
-        renderGState(); gLoadEvents();
+        renderGState(); gLoadEvents(); gLoadMail();
         speak("C'est connecté ! Je peux maintenant ajouter tes rendez-vous toute seule.");
       },
     });
     gClient.requestAccessToken({ prompt: gTok ? "" : "consent" });
   }
   function renderGState() {
-    const b = $("gConnectBtn");
-    b.textContent = gReady() ? "Google connecté ✓" : (gTok ? "Reconnecter Google" : "Connecter Google");
+    document.querySelectorAll(".g-connect").forEach((b) => {
+      b.textContent = gReady() ? "Google connecté ✓" : (gTok ? "Reconnecter Google" : "Connecter Google");
+    });
   }
   async function gFetch(path, opts = {}) {
-    const r = await fetch("https://www.googleapis.com/calendar/v3/" + path, {
+    const r = await fetch(/^https:/.test(path) ? path : "https://www.googleapis.com/calendar/v3/" + path, {
       ...opts, headers: { Authorization: "Bearer " + gTok, "Content-Type": "application/json" },
     });
     if (r.status === 401) { gExp = 0; renderGState(); }
@@ -911,7 +911,7 @@
       renderAgenda(); renderBrief();
     } catch (e) {}
   }
-  $("gConnectBtn").addEventListener("click", gConnect);
+  document.querySelectorAll(".g-connect").forEach((b) => b.addEventListener("click", gConnect));
   renderGState();
   gLoadEvents();
 
@@ -928,10 +928,7 @@
   }
   let events = [];
   try { events = JSON.parse(localStorage.getItem("croquette.events")) || []; } catch (e) {}
-  if (!events.length) {
-    const ex = new Date(); ex.setDate(ex.getDate() + 1); ex.setHours(10, 0, 0, 0);
-    events = [{ title: "Exemple : appel fournisseur", at: ex.getTime(), r60: false, r0: false }];
-  }
+  events = events.filter((e) => !/^Exemple/.test(e.title));
   function saveEvents() { if (events.some((e) => e.google)) return; try { localStorage.setItem("croquette.events", JSON.stringify(events)); } catch (e) {} }
   function addEvent(ev) { events.push(ev); events.sort((a, b) => a.at - b.at); saveEvents(); renderAgenda(); }
   function renderAgenda() {
@@ -947,7 +944,7 @@
       else li.querySelector(".del").onclick = () => { events.splice(events.indexOf(ev), 1); saveEvents(); renderAgenda(); };
       ul.appendChild(li);
     });
-    if (!upcoming.length) ul.innerHTML = `<li style="grid-template-columns:1fr"><span class="hint" style="margin:0">Rien de prévu.</span></li>`;
+    if (!upcoming.length) ul.innerHTML = `<li style="grid-template-columns:1fr"><span class="hint" style="margin:0">${gReady() ? "Rien de prévu." : "Appuie sur « Connecter Google » pour voir ton vrai agenda ici."}</span></li>`;
     $("agCount").textContent = upcoming.length + " à venir";
   }
   function askNotify() { try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (e) {} }
@@ -967,30 +964,63 @@
   renderAgenda();
 
   /* =========================================================
-     EMAILS — sample data until a mailbox is connected
+     EMAILS — read from Gmail once Google is connected (read only)
      ========================================================= */
-  const mails = [
-    { from: "Banque", subj: "Paiement à confirmer avant vendredi", p: 1 },
-    { from: "Fournisseur", subj: "Retard de livraison sur ta commande", p: 1 },
-    { from: "Client potentiel", subj: "Re : ta proposition", p: 2 },
-    { from: "Infolettre", subj: "Les tendances de la semaine", p: 3 },
-  ].sort((a, b) => a.p - b.p);
+  let mails = [];
+  let mailsLoaded = false;
   const PRIO = { 1: "Urgent", 2: "Important", 3: "Peut attendre" };
-  (function renderMails() {
+  function renderMails() {
     const ul = $("mails");
+    ul.innerHTML = "";
+    if (!mails.length) {
+      ul.innerHTML = `<li><span class="hint" style="margin:0">${!gReady() ? "Appuie sur « Connecter Google » pour voir tes vrais courriels importants, classés par importance." : mailsLoaded ? "Aucun courriel important dans les 2 derniers jours." : "Je regarde tes courriels…"}</span></li>`;
+      $("mailCount").textContent = "Gmail";
+      return;
+    }
     mails.forEach((m) => {
       const li = document.createElement("li");
-      li.innerHTML = `<div class="top"><span class="from"></span><span class="prio p${m.p}">${PRIO[m.p]}</span></div><div class="subj"></div>`;
+      li.innerHTML = `<a class="mail-link" target="_blank" rel="noopener"><div class="top"><span class="from"></span><span class="prio p${m.p}">${PRIO[m.p]}</span></div><div class="subj"></div></a>`;
+      li.querySelector("a").href = "https://mail.google.com/mail/u/0/#inbox/" + m.thread;
       li.querySelector(".from").textContent = m.from;
       li.querySelector(".subj").textContent = m.subj;
       ul.appendChild(li);
     });
-  })();
+    $("mailCount").textContent = mails.filter((m) => m.p < 3).length + " importants";
+  }
+  async function gLoadMail() {
+    if (!gReady()) { renderMails(); return; }
+    renderMails();
+    try {
+      const G = "https://gmail.googleapis.com/gmail/v1/users/me/messages";
+      const list = await gFetch(G + "?maxResults=15&q=" + encodeURIComponent("in:inbox newer_than:2d -category:promotions -category:social"));
+      const ids = (list.messages || []).map((x) => x.id);
+      const full = await Promise.all(ids.map((id) => gFetch(G + "/" + id + "?format=metadata&metadataHeaders=From&metadataHeaders=Subject").catch(() => null)));
+      mails = full.filter(Boolean).map((msg) => {
+        const h = (n) => ((msg.payload.headers || []).find((x) => x.name === n) || {}).value || "";
+        const L = msg.labelIds || [];
+        const imp = L.includes("IMPORTANT"), unread = L.includes("UNREAD"), star = L.includes("STARRED");
+        return {
+          from: h("From").replace(/\s*<.*>$/, "").replace(/"/g, "") || "(inconnu)",
+          subj: h("Subject") || "(sans objet)",
+          thread: msg.threadId,
+          p: (imp && unread) || star ? 1 : imp || unread ? 2 : 3,
+          at: +msg.internalDate,
+        };
+      }).sort((a, b) => a.p - b.p || b.at - a.at).slice(0, 6);
+      mailsLoaded = true;
+      renderMails(); renderBrief();
+    } catch (e) { mailsLoaded = true; renderMails(); }
+  }
+  renderMails();
+  gLoadMail();
   function mailText() {
+    if (!gReady()) return "Je n'ai pas encore accès à ton Gmail. Appuie sur « Connecter Google » et je pourrai te les lire.";
     const imp = mails.filter((m) => m.p < 3);
-    return `Ce sont des exemples pour l'instant. Tu aurais ${imp.length} courriels importants. ` +
+    if (!imp.length) return "Tu n'as aucun courriel important dans les deux derniers jours.";
+    return `Tu as ${imp.length} courriel${imp.length > 1 ? "s" : ""} important${imp.length > 1 ? "s" : ""}. ` +
       imp.map((m, i) => `${i + 1}, ${m.from} : ${m.subj}.`).join(" ");
   }
+
 
   /* =========================================================
      MORNING BRIEF — read automatically at a fixed time
@@ -1007,7 +1037,8 @@
     parts.push(today.length ? `Aujourd'hui tu as ${today.map((e) => e.title + " à " + new Date(e.at).toLocaleTimeString("fr-CA", { hour: "numeric", minute: "2-digit" })).join(", ")}.` : "Rien à l'agenda aujourd'hui.");
     parts.push(open.length ? `Tâches : ${open.map((x) => x.t).join(", ")}.` : "Aucune tâche en attente.");
     const urgent = mails.filter((m) => m.p === 1).length;
-    if (urgent) parts.push(`Et ${urgent} courriel${urgent > 1 ? "s" : ""} urgent${urgent > 1 ? "s" : ""}.`);
+    if (!gReady()) parts.push("Connecte Google pour que j'ajoute ton vrai agenda et tes courriels.");
+    else if (urgent) parts.push(`Et ${urgent} courriel${urgent > 1 ? "s" : ""} urgent${urgent > 1 ? "s" : ""}.`);
     return parts.join(" ");
   }
   function renderBrief() {
