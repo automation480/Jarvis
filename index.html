@@ -553,10 +553,12 @@
   $("micBtn").addEventListener("click", () => {
     if (!rec) { $("said").textContent = "Ton navigateur ne permet pas la voix. Écris-moi en bas !"; $("sayInput").focus(); return; }
     if (state === "listening") { rec.stop(); return; }
+    unlockSpeech();
     speechSynthesis.cancel();
     setState("listening");
     $("said").textContent = "…";
-    startMeter();
+    // iPhone: a second mic stream triggers a second permission prompt and can mute the voice afterwards
+    if (!IOS) startMeter();
     try { rec.start(); } catch (e) {}
   });
 
@@ -581,6 +583,16 @@
     speechSynthesis.onvoiceschanged = pickVoice;
   }
 
+  const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  // iPhone only lets a page talk after a tap: say a silent word on the first tap to unlock the voice.
+  let speechUnlocked = false;
+  function unlockSpeech() {
+    if (speechUnlocked || !("speechSynthesis" in window)) return;
+    try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); speechUnlocked = true; } catch (e) {}
+  }
+  document.addEventListener("pointerdown", unlockSpeech, { once: false, passive: true });
+  document.addEventListener("keydown", unlockSpeech, { passive: true });
+
   function speak(text) {
     $("said").textContent = text;
     addLog("Croquette", text, false);
@@ -594,7 +606,8 @@
     u.onend = () => setState("idle");
     u.onerror = () => setState("idle");
     setState("speaking");
-    speechSynthesis.speak(u);
+    try { speechSynthesis.cancel(); speechSynthesis.resume(); } catch (e) {}
+    setTimeout(() => speechSynthesis.speak(u), IOS ? 350 : 0);
     // safety: some browsers never fire onend
     setTimeout(() => { if (state === "speaking" && !speechSynthesis.speaking) setState("idle"); }, 1500 + text.length * 90);
   }
