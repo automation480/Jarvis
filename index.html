@@ -632,9 +632,50 @@
   document.addEventListener("keydown", unlockSpeech, { passive: true });
 
   let lastStart = 0;
+  /* ---------- premium voice (ElevenLabs) through a relay ----------
+     TTS_URL is the address of the relay (see relais/voix-elevenlabs.js). It is public:
+     the ElevenLabs key stays secret inside the relay. Empty = use the phone's own voice. */
+  const TTS_URL = "";
+  let ttsCtx = null, ttsSrc = null;
+  function unlockAudio() {
+    if (!TTS_URL) return;
+    try {
+      // the phone only lets a page play sound after a tap: open the sound channel on the first tap
+      if (!ttsCtx) ttsCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ttsCtx.state !== "running") ttsCtx.resume();
+      const buf = ttsCtx.createBuffer(1, 1, 22050), src = ttsCtx.createBufferSource();
+      src.buffer = buf; src.connect(ttsCtx.destination); src.start(0);
+    } catch (e) {}
+  }
+  document.addEventListener("touchend", unlockAudio, { passive: true });
+  document.addEventListener("click", unlockAudio, { passive: true });
+  async function speakPremium(text) {
+    if (!ttsCtx) throw new Error("audio locked");
+    const r = await fetch(TTS_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+    if (!r.ok) throw new Error("tts " + r.status);
+    const audio = await ttsCtx.decodeAudioData(await r.arrayBuffer());
+    if (ttsSrc) try { ttsSrc.stop(); } catch (e) {}
+    const src = ttsCtx.createBufferSource(), an = ttsCtx.createAnalyser();
+    an.fftSize = 128; src.buffer = audio; src.connect(an); an.connect(ttsCtx.destination);
+    const data = new Uint8Array(an.frequencyBinCount);
+    let playing = true;
+    src.onended = () => { playing = false; setState("idle"); };
+    // make the sphere move with Croquette's real voice
+    const pump = () => { if (!playing) return; an.getByteFrequencyData(data); let sm = 0; for (const v of data) sm += v; speakBoost = Math.min(0.6, sm / data.length / 160); requestAnimationFrame(pump); };
+    ttsSrc = src; lastStart = Date.now(); setState("speaking"); src.start(0); pump();
+  }
+
   function speak(text, opts = {}) {
     $("said").textContent = text;
     if (!opts.quiet) addLog("Croquette", text, false);
+    if (TTS_URL && vset.premium !== false) {
+      setState("thinking");
+      speakPremium(text).catch(() => speakDevice(text, opts));
+      return;
+    }
+    speakDevice(text, opts);
+  }
+  function speakDevice(text, opts = {}) {
     if (!("speechSynthesis" in window)) { setState("speaking"); setTimeout(() => setState("idle"), 600 + text.length * 55); return; }
     const u = new SpeechSynthesisUtterance(text);
     u.lang = voice ? voice.lang : "fr-CA";
