@@ -50,7 +50,11 @@ async function voix(body, env, cors) {
       body: JSON.stringify({ text, model_id: "eleven_multilingual_v2" }),
     }
   );
-  if (!r.ok) return new Response("Erreur voix " + r.status, { status: 502, headers: cors });
+  if (!r.ok) {
+    // renvoie un court résumé de l'erreur ElevenLabs (jamais la clé) pour aider à comprendre
+    const detail = (await r.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 200);
+    return new Response("ElevenLabs " + r.status + " " + detail, { status: 502, headers: cors });
+  }
   return new Response(r.body, { headers: { ...cors, "Content-Type": "audio/mpeg", "Cache-Control": "no-store" } });
 }
 
