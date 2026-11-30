@@ -3,30 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07021A">
+<meta name="theme-color" content="#04060C">
 <title>Croquette</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  /* Direction : celle du QG Dropshipping de Louis — nuit violette, néons rose/turquoise/jaune,
-     cadres arrondis à bordure colorée, plateforme isométrique au centre. */
+  /* Direction : « hologramme ». Fond nuit bleu-noir, panneaux de verre fins aux coins lumineux,
+     lueurs bleues et ambrées, Croquette au centre : une silhouette faite de circuits sur un sol qui reflète. */
   :root {
-    --bg: #07021A;
-    --panel: #0D0626;
-    --panel2: #150A36;
-    --line: #3A2088;
-    --line-soft: #2E1868;
-    --text: #F4F0FF;
-    --muted: #B9AEDB;
-    --dim: #8F84B8;
-    --pink: #FF6BEA;
-    --teal: #3EE6C8;
-    --blue: #7AA2FF;
-    --yellow: #FFD166;
-    --amber: #FFC857;
-    --green: #9BE564;
-    --lilac: #B49CFF;
-    --rose: #FF7AB6;
+    --bg: #04060C;
+    --panel: rgba(14, 22, 38, 0.62);
+    --panel2: rgba(24, 36, 58, 0.55);
+    --line: rgba(150, 190, 255, 0.22);
+    --line-soft: rgba(150, 190, 255, 0.12);
+    --text: #EEF4FF;
+    --muted: #A9B6CC;
+    --dim: #7D8AA3;
+    --pink: #FFA86B;
+    --teal: #6FE7FF;
+    --blue: #5AB4FF;
+    --yellow: #FFD38A;
+    --amber: #FFB45C;
+    --green: #7CE3B0;
+    --lilac: #A9B8FF;
+    --rose: #FFC58A;
     --head: "Space Grotesk", Inter, system-ui, sans-serif;
     --body: Inter, system-ui, sans-serif;
     color-scheme: dark;
@@ -41,8 +41,26 @@
     overflow-x: hidden;
     -webkit-tap-highlight-color: transparent;
   }
+  /* ambient room light: blue glow up top, warm glow low left, faint grid walls */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(60% 45% at 50% 18%, rgba(70, 140, 255, 0.16), transparent 70%),
+      radial-gradient(40% 35% at 8% 85%, rgba(255, 150, 70, 0.10), transparent 70%),
+      radial-gradient(40% 35% at 95% 70%, rgba(120, 160, 255, 0.08), transparent 70%),
+      var(--bg);
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+    background-image:
+      linear-gradient(rgba(150, 190, 255, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(150, 190, 255, 0.07) 1px, transparent 1px);
+    background-size: 36px 36px;
+    -webkit-mask-image: radial-gradient(70% 60% at 50% 30%, transparent 30%, #000 100%);
+    mask-image: radial-gradient(70% 60% at 50% 30%, transparent 30%, #000 100%);
+  }
   .mono { font-family: var(--head); font-variant-numeric: tabular-nums; }
-  a { color: var(--pink); }
+  a { color: var(--teal); }
   button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
 
   .app {
@@ -53,36 +71,55 @@
   }
   header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
   .brand { display: flex; flex-direction: column; gap: 6px; }
-  .brand span { font-family: var(--head); font-size: 13px; letter-spacing: .2em; color: var(--pink); }
-  .brand h1 { font-family: var(--head); font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; }
+  .brand span { font-family: var(--head); font-size: 12px; letter-spacing: .32em; color: var(--teal); text-shadow: 0 0 12px rgba(111, 231, 255, .6); }
+  .brand h1 { font-family: var(--head); font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: -.02em;
+    background: linear-gradient(180deg, #FFFFFF, #B9CBEA); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .head-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .status-pill, .clock-top {
     display: inline-flex; align-items: center; gap: 8px;
-    padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1.5px solid var(--line);
+    padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
     font-size: 13px; color: var(--muted);
   }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
 
   main { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(340px, 1.5fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
   .col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 
+  /* glass panel with glowing corners, like the floating icon tiles */
   .panel {
-    --acc: var(--line);
+    --acc: var(--blue);
+    position: relative;
     display: flex; flex-direction: column; gap: 10px;
     padding: 18px; background: var(--panel);
-    border: 1.5px solid var(--acc); border-radius: 16px;
-    box-shadow: 0 0 22px color-mix(in srgb, var(--acc) 16%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border: 1px solid color-mix(in srgb, var(--acc) 30%, rgba(150, 190, 255, 0.16));
+    border-radius: 16px;
+    box-shadow: 0 0 28px color-mix(in srgb, var(--acc) 10%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .panel::before {
+    content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+    background:
+      radial-gradient(circle at 0 0, var(--acc), transparent 26px),
+      radial-gradient(circle at 100% 0, var(--acc), transparent 26px),
+      radial-gradient(circle at 0 100%, color-mix(in srgb, var(--acc) 60%, transparent), transparent 22px),
+      radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--acc) 60%, transparent), transparent 22px);
+    opacity: .55;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    padding: 1.5px;
   }
   .panel h2 {
-    font-family: var(--head); font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
-    color: var(--acc); display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-family: var(--head); font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--acc); text-shadow: 0 0 10px color-mix(in srgb, var(--acc) 55%, transparent);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
   }
-  .panel h2 small { font-family: var(--body); color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+  .panel h2 small { font-family: var(--body); color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; text-shadow: none; }
 
-  .big-time { font-family: var(--head); font-size: 46px; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+  .big-time { font-family: var(--head); font-size: 46px; font-weight: 600; line-height: 1; letter-spacing: -.02em; text-shadow: 0 0 18px rgba(90, 180, 255, .35); }
   .sub { color: var(--muted); font-size: 14px; text-transform: capitalize; }
   .weather { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line-soft); }
-  .weather .temp { font-family: var(--head); font-size: 34px; font-weight: 700; color: var(--yellow); }
+  .weather .temp { font-family: var(--head); font-size: 34px; font-weight: 600; color: var(--yellow); text-shadow: 0 0 14px rgba(255, 180, 92, .45); }
   .weather .desc { font-size: 15px; }
   .weather .meta { color: var(--dim); font-size: 12px; }
 
@@ -95,17 +132,19 @@
   .tasks button.del, .agenda button.del { margin-left: auto; background: none; border: 0; color: var(--dim); cursor: pointer; font-size: 20px; min-width: 32px; min-height: 32px; }
   .task-add { display: flex; gap: 8px; }
   .task-add input, .say input {
-    flex: 1; min-width: 0; background: var(--panel2); border: 1.5px solid var(--line); color: var(--text);
+    flex: 1; min-width: 0; background: var(--panel2); border: 1px solid var(--line); color: var(--text);
     padding: 10px 12px; border-radius: 10px; font-family: inherit; font-size: 15px;
   }
+  .task-add input:focus, .say input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(111, 231, 255, .15); }
   .btn {
     min-height: 40px; padding: 0 14px; border-radius: 10px; cursor: pointer;
-    background: transparent; border: 1.5px solid var(--pink); color: var(--pink);
+    background: rgba(90, 180, 255, 0.08); border: 1px solid color-mix(in srgb, var(--blue) 60%, transparent); color: #CFE8FF;
     font-family: var(--body); font-size: 14px; font-weight: 600;
     display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+    box-shadow: 0 0 14px rgba(90, 180, 255, 0.12);
   }
-  .btn:hover { background: color-mix(in srgb, var(--pink) 14%, transparent); }
-  .btn.solid { background: var(--pink); color: #140934; border-color: var(--pink); }
+  .btn:hover { background: rgba(90, 180, 255, 0.18); }
+  .btn.solid { background: linear-gradient(180deg, #8FD0FF, #4FA6F5); color: #04101F; border-color: transparent; box-shadow: 0 0 18px rgba(90, 180, 255, .45); }
 
   .agenda li { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; }
   .agenda .when { font-size: 11px; color: var(--teal); text-transform: uppercase; letter-spacing: .06em; text-align: center; line-height: 1.2; }
@@ -115,59 +154,54 @@
   .mails li .top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
   .mails li .subj { font-size: 15px; margin-top: 2px; }
   .mail-link { color: inherit; text-decoration: none; display: block; }
-  .prio { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 1.5px solid; white-space: nowrap; }
-  .prio.p1 { color: var(--pink); } .prio.p2 { color: var(--amber); } .prio.p3 { color: var(--dim); }
+  .prio { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+  .prio.p1 { color: var(--pink); } .prio.p2 { color: var(--yellow); } .prio.p3 { color: var(--dim); }
 
   .project { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line-soft); }
   .project .row { display: contents; }
-  .project .tag { font-size: 12px; font-weight: 600; color: var(--green); padding: 2px 10px; border-radius: 999px; border: 1.5px dashed var(--green); }
+  .project .tag { font-size: 12px; font-weight: 600; color: var(--green); padding: 2px 10px; border-radius: 999px; border: 1px dashed var(--green); }
 
   .hint { font-size: 12px; line-height: 1.45; color: var(--muted); }
   .gcal-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .gcal-prompt { margin-top: 12px; border-color: var(--yellow); color: var(--yellow); }
   .brief { font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 4px; }
   .vrow { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
-  .vrow select { background: var(--panel2); color: var(--text); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px; font-family: inherit; font-size: 14px; min-width: 0; width: 100%; }
-  .vrow input[type=range] { width: 100%; accent-color: var(--lilac); }
+  .vrow select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 8px; font-family: inherit; font-size: 14px; min-width: 0; width: 100%; }
+  .vrow input[type=range] { width: 100%; accent-color: var(--teal); }
 
-  /* ---------- the QG core: neon platform + wave orb ---------- */
+  /* ---------- the core: holographic Croquette + floating tiles ---------- */
   .core {
-    position: relative; display: flex; flex-direction: column; align-items: center;
-    padding: 18px; background: #0B0420; border: 1.5px solid var(--line); border-radius: 16px;
+    position: relative; display: flex; flex-direction: column; align-items: center; overflow: hidden;
+    padding: 18px; border: 1px solid var(--line); border-radius: 18px;
+    background: radial-gradient(80% 60% at 50% 30%, rgba(40, 80, 150, 0.25), transparent 70%), linear-gradient(180deg, #070B16, #04060C);
+    box-shadow: 0 0 40px rgba(70, 140, 255, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   }
-  .core-head { align-self: stretch; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .core-head h2 { font-family: var(--head); font-size: 13px; letter-spacing: .16em; color: var(--muted); font-weight: 600; }
+  .core-head { align-self: stretch; display: flex; justify-content: space-between; align-items: center; gap: 8px; position: relative; z-index: 1; }
+  .core-head h2 { font-family: var(--head); font-size: 12px; letter-spacing: .3em; color: var(--muted); font-weight: 600; }
   .stage { position: relative; width: 100%; max-width: 620px; aspect-ratio: 1 / 1; }
   #orb { width: 100%; height: 100%; display: block; }
-  .qg-bots { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-  @keyframes qg-tap { to { transform: translateY(-5px); } }
-  .qg-bots .tap { animation: qg-tap .2s ease-in-out infinite alternate; }
-  .qg-bots .tap2 { animation: qg-tap .2s ease-in-out infinite alternate-reverse; }
-  @keyframes qg-blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
-  .qg-bots .eye { transform-box: fill-box; transform-origin: 50% 50%; animation: qg-blink 4.2s infinite; }
-  @keyframes qg-glow { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
-  .qg-bots .glow { animation: qg-glow 1.8s ease-in-out infinite; }
-  .qg-bots .glow2 { animation: qg-glow 2.6s ease-in-out infinite; }
-  .qg-bots .pulse { animation: qg-glow 1.4s ease-in-out infinite; }
-  @keyframes qg-steam { 0% { transform: translateY(0); opacity: 0; } 30% { opacity: .7; } 100% { transform: translateY(-14px); opacity: 0; } }
-  .qg-bots .steam { animation: qg-steam 2.2s ease-out infinite; }
-  @keyframes qg-float { 0%, 100% { transform: translate(34px, -205px); } 50% { transform: translate(34px, -213px); } }
-  .qg-bots .float { animation: qg-float 2.4s ease-in-out infinite; }
-  .core-label { margin-top: -18px; text-align: center; min-height: 54px; display: flex; flex-direction: column; align-items: center; }
-  .core-label .state { font-family: var(--head); font-size: 13px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--pink); }
+  .tiles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  @keyframes tile-glow { 0%, 100% { opacity: .95; } 50% { opacity: .45; } }
+  .tiles .corner { animation: tile-glow 2.8s ease-in-out infinite; }
+  .tiles .t2 .corner { animation-delay: -.7s; } .tiles .t3 .corner { animation-delay: -1.4s; } .tiles .t4 .corner { animation-delay: -2.1s; }
+  @keyframes tile-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .tiles .bob { animation: tile-float 5s ease-in-out infinite; }
+  .tiles .t2 .bob { animation-delay: -1.2s; } .tiles .t3 .bob { animation-delay: -2.5s; } .tiles .t4 .bob { animation-delay: -3.7s; }
+  .core-label { margin-top: -10px; text-align: center; min-height: 54px; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1; }
+  .core-label .state { font-family: var(--head); font-size: 12px; font-weight: 600; letter-spacing: .34em; text-transform: uppercase; color: var(--teal); text-shadow: 0 0 12px currentColor; }
   .core-label .said { font-size: 18px; line-height: 1.4; margin-top: 8px; max-width: 520px; text-wrap: balance; }
 
   .dock { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 30%); }
   .mic {
     width: 66px; height: 66px; border-radius: 50%; flex: none; cursor: pointer;
-    border: 2px solid var(--pink); background: radial-gradient(circle at 35% 30%, #3A2088, #0D0626 70%);
+    border: 1.5px solid rgba(111, 231, 255, .8); background: radial-gradient(circle at 35% 30%, rgba(90, 180, 255, .35), rgba(8, 14, 28, .95) 70%);
     color: var(--text); display: grid; place-items: center;
-    box-shadow: 0 0 22px rgba(255,107,234,.45), inset 0 0 14px rgba(255,107,234,.25);
+    box-shadow: 0 0 22px rgba(90, 180, 255, .45), inset 0 0 14px rgba(111, 231, 255, .25);
     transition: transform .15s;
   }
   .mic:active { transform: scale(.94); }
-  .mic.on { border-color: var(--teal); box-shadow: 0 0 30px rgba(62,230,200,.7); animation: pulse 1.2s infinite; }
-  @keyframes pulse { 50% { box-shadow: 0 0 46px rgba(62,230,200,.9); } }
+  .mic.on { border-color: #64FFD2; box-shadow: 0 0 30px rgba(100, 255, 210, .7); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 46px rgba(100, 255, 210, .9); } }
   .mic svg { width: 28px; height: 28px; }
   .say { flex: 1; max-width: 560px; display: flex; gap: 8px; }
   .say input { padding: 13px 14px; font-size: 16px; }
@@ -180,20 +214,21 @@
     main { grid-template-columns: 1fr; }
     .brand h1 { font-size: 32px; }
     .clock-top, #coreHint { display: none; }
-    .stage { max-width: 420px; }
-    .dock { position: fixed; left: 0; right: 0; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); background: rgba(7,2,26,.94); border-top: 1.5px solid var(--line); }
+    .core { padding: 14px 8px; }
+    .stage { max-width: 440px; }
+    .dock { position: fixed; left: 0; right: 0; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); background: rgba(4, 6, 12, .9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
     .app { padding-bottom: 110px; }
     .mic { width: 56px; height: 56px; }
     .say .btn { display: none; }
   }
-  @media (prefers-reduced-motion: reduce) { .mic.on, .qg-bots * { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .mic.on, .tiles * { animation: none !important; } }
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="brand"><span>QG · CROQUETTE</span><h1>Ton assistante</h1></div>
+    <div class="brand"><span>CROQUETTE · IA</span><h1>Ton assistante</h1></div>
     <div class="head-right">
       <div class="clock-top mono" id="clockTop">--:--:--</div>
       <div class="status-pill"><i class="dot" id="statusDot"></i><span id="statusText">En ligne</span></div>
@@ -234,59 +269,75 @@
     </section>
 
     <section class="core" aria-label="Croquette">
-      <div class="core-head"><h2>LE QG · CROQUETTE</h2><span class="hint" id="coreHint">Touche le micro pour lui parler</span></div>
+      <div class="core-head"><h2>CROQUETTE · EN DIRECT</h2><span class="hint" id="coreHint">Touche le micro pour lui parler</span></div>
       <div class="stage">
-      <canvas id="orb" aria-label="Sphère de Croquette qui ondule quand elle écoute ou parle"></canvas>
-      <svg class="qg-bots" viewBox="0 0 1000 1000" aria-hidden="true">
+      <canvas id="orb" aria-label="Croquette, une silhouette lumineuse faite de circuits qui réagit quand elle écoute ou parle"></canvas>
+      <svg class="tiles" viewBox="0 0 1000 1000" aria-hidden="true">
 <defs>
-<filter id="qg-neon-s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" result="b"></feGaussianBlur><feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter>
-<g id="qg-desk">
-<path d="M-90 -53 V-14 M26 17 V54 M90 -23 V14" stroke="#1A0C40" stroke-width="6" stroke-linecap="round"></path>
-<polygon points="-95.3,-61 26,9 26,17 -95.3,-53" fill="#241255"></polygon>
-<polygon points="26,9 95.3,-31 95.3,-23 26,17" fill="#2E1868"></polygon>
-<polygon points="-26,-101 95.3,-31 26,9 -95.3,-61" fill="#3A2088" stroke="#B07CFF" stroke-width="1.5"></polygon>
-<polygon class="pulse" points="-4.3,-78.5 56.3,-43.5 39,-33.5 -21.7,-68.5" fill="#FF4FD8" filter="url(#qg-neon-s)"></polygon>
-<g class="tap"><path d="M14 -86 L8 -64" stroke="#F4F0FF" stroke-width="8" stroke-linecap="round"></path></g>
-<g class="tap2"><path d="M54 -86 L36 -52" stroke="#F4F0FF" stroke-width="8" stroke-linecap="round"></path></g>
-<rect x="59" y="-40" width="11" height="12" rx="2" fill="#F4F0FF"></rect><ellipse cx="64.5" cy="-40" rx="5.5" ry="2" fill="#C9B8FF"></ellipse><path class="steam" d="M63 -46 q3 -5 0 -10" stroke="#F4F0FF" stroke-width="1.5" fill="none"></path>
-</g>
-<g id="qg-robot">
-<line x1="0" y1="-104" x2="0" y2="-114" stroke="#D9CCFF" stroke-width="3"></line>
-<rect x="-24" y="-60" width="48" height="56" rx="22" fill="#6B3BEA"></rect>
-<circle class="glow2" cx="0" cy="-36" r="6" fill="#F4F0FF"></circle>
-<rect x="-28" y="-104" width="56" height="42" rx="20" fill="#F4F0FF"></rect>
-<rect x="-21" y="-96" width="42" height="24" rx="12" fill="#120828"></rect>
-</g>
+<filter id="tl-blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="tl-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="tl-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2A44" stop-opacity=".75"/><stop offset="1" stop-color="#0A111F" stop-opacity=".8"/></linearGradient>
 </defs>
-<g transform="translate(130,600) scale(0.85)">
-  <g>
-  <g transform="translate(34,-38)"><use href="#qg-robot"></use><circle class="glow" cx="0" cy="-118" r="5" fill="#3EE6C8"></circle><rect x="-33" y="-92" width="8" height="18" rx="4" fill="#3EE6C8"></rect><rect x="25" y="-92" width="8" height="18" rx="4" fill="#3EE6C8"></rect><rect class="eye" x="-14" y="-90" width="9" height="12" rx="4.5" fill="#3EE6C8"></rect><rect class="eye" x="5" y="-90" width="9" height="12" rx="4.5" fill="#3EE6C8"></rect></g>
-  <use href="#qg-desk"></use>
-  <polyline points="-95.3,-61 26,9 95.3,-31" stroke="#3EE6C8" stroke-width="2" fill="none" filter="url(#qg-neon-s)"></polyline>
-  </g>
-  <g class="float" transform="translate(34,-205)"><rect x="-62" y="-22" width="124" height="40" rx="20" fill="#0D0626" stroke="#3EE6C8" stroke-width="3"></rect><text x="0" y="6" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-size="22" font-weight="700" fill="#3EE6C8">Agenda</text></g>
-</g><g transform="translate(870,600) scale(0.85)">
-  <g transform="scale(-1,1)">
-  <g transform="translate(34,-38)"><use href="#qg-robot"></use><circle class="glow" cx="0" cy="-118" r="5" fill="#FF6BEA"></circle><rect x="-33" y="-92" width="8" height="18" rx="4" fill="#FF6BEA"></rect><rect x="25" y="-92" width="8" height="18" rx="4" fill="#FF6BEA"></rect><rect class="eye" x="-14" y="-90" width="9" height="12" rx="4.5" fill="#FF6BEA"></rect><rect class="eye" x="5" y="-90" width="9" height="12" rx="4.5" fill="#FF6BEA"></rect></g>
-  <use href="#qg-desk"></use>
-  <polyline points="-95.3,-61 26,9 95.3,-31" stroke="#FF6BEA" stroke-width="2" fill="none" filter="url(#qg-neon-s)"></polyline>
-  </g>
-  <g class="float" transform="translate(34,-205)"><rect x="-62" y="-22" width="124" height="40" rx="20" fill="#0D0626" stroke="#FF6BEA" stroke-width="3"></rect><text x="0" y="6" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-size="22" font-weight="700" fill="#FF6BEA">Courriels</text></g>
-</g><g transform="translate(205,900) scale(0.85)">
-  <g>
-  <g transform="translate(34,-38)"><use href="#qg-robot"></use><circle class="glow" cx="0" cy="-118" r="5" fill="#FFC857"></circle><rect x="-33" y="-92" width="8" height="18" rx="4" fill="#FFC857"></rect><rect x="25" y="-92" width="8" height="18" rx="4" fill="#FFC857"></rect><rect class="eye" x="-14" y="-90" width="9" height="12" rx="4.5" fill="#FFC857"></rect><rect class="eye" x="5" y="-90" width="9" height="12" rx="4.5" fill="#FFC857"></rect></g>
-  <use href="#qg-desk"></use>
-  <polyline points="-95.3,-61 26,9 95.3,-31" stroke="#FFC857" stroke-width="2" fill="none" filter="url(#qg-neon-s)"></polyline>
-  </g>
-  <g class="float" transform="translate(34,-205)"><rect x="-62" y="-22" width="124" height="40" rx="20" fill="#0D0626" stroke="#FFC857" stroke-width="3"></rect><text x="0" y="6" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-size="22" font-weight="700" fill="#FFC857">Tâches</text></g>
-</g><g transform="translate(795,900) scale(0.85)">
-  <g transform="scale(-1,1)">
-  <g transform="translate(34,-38)"><use href="#qg-robot"></use><circle class="glow" cx="0" cy="-118" r="5" fill="#7AA2FF"></circle><rect x="-33" y="-92" width="8" height="18" rx="4" fill="#7AA2FF"></rect><rect x="25" y="-92" width="8" height="18" rx="4" fill="#7AA2FF"></rect><rect class="eye" x="-14" y="-90" width="9" height="12" rx="4.5" fill="#7AA2FF"></rect><rect class="eye" x="5" y="-90" width="9" height="12" rx="4.5" fill="#7AA2FF"></rect></g>
-  <use href="#qg-desk"></use>
-  <polyline points="-95.3,-61 26,9 95.3,-31" stroke="#7AA2FF" stroke-width="2" fill="none" filter="url(#qg-neon-s)"></polyline>
-  </g>
-  <g class="float" transform="translate(34,-205)"><rect x="-62" y="-22" width="124" height="40" rx="20" fill="#0D0626" stroke="#7AA2FF" stroke-width="3"></rect><text x="0" y="6" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-size="22" font-weight="700" fill="#7AA2FF">Météo</text></g>
-</g>
+<g class="t1" transform="translate(118,250)"><g class="bob">
+<rect x="-68" y="-68" width="136" height="136" rx="20" fill="#7CCBFF" opacity=".10" filter="url(#tl-blur)"/>
+<rect x="-68" y="-68" width="136" height="136" rx="20" fill="url(#tl-glass)" stroke="#7CCBFF" stroke-opacity=".75" stroke-width="2"/>
+<rect x="-62" y="-62" width="124" height="124" rx="15" fill="none" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="1.5"/>
+<circle class="corner" cx="-60" cy="-60" r="9" fill="#7CCBFF" filter="url(#tl-blur)"/>
+<circle class="corner" cx="-60" cy="-60" r="2.5" fill="#FFFFFF"/>
+<circle class="corner" cx="60" cy="-60" r="9" fill="#7CCBFF" filter="url(#tl-blur)"/>
+<circle class="corner" cx="60" cy="-60" r="2.5" fill="#FFFFFF"/>
+<circle class="corner" cx="-60" cy="60" r="9" fill="#7CCBFF" filter="url(#tl-blur)"/>
+<circle class="corner" cx="-60" cy="60" r="2.5" fill="#FFFFFF"/>
+<circle class="corner" cx="60" cy="60" r="9" fill="#7CCBFF" filter="url(#tl-blur)"/>
+<circle class="corner" cx="60" cy="60" r="2.5" fill="#FFFFFF"/>
+<g fill="none" stroke="#EEF4FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#tl-soft)" style="color:#7CCBFF"><rect x="-24" y="-20" width="48" height="44" rx="7"/><path d="M-24 -6 H24 M-12 -28 V-14 M12 -28 V-14"/><path d="M-12 6 h4 M2 6 h4 M-12 15 h4 M2 15 h4" stroke-width="5"/></g>
+<text y="102" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-size="24" font-weight="600" letter-spacing="1.5" fill="#7CCBFF">Agenda</text>
+</g></g>
+<g class="t2" transform="translate(882,250)"><g class="bob">
+<rect x="-68" y="-68" width="136" height="136" rx="20" fill="#FFB45C" opacity=".10" filter="url(#tl-blur)"/>
+<rect x="-68" y="-68" width="136" height="136" rx="20" fill="url(#tl-glass)" stroke="#FFB45C" stroke-opacity=".75" stroke-width="2"/>
+<rect x="-62" y="-62" width="124" height="124" rx="15" fill="none" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="1.5"/>
+<circle class="corner" cx="-60" cy="-60" r="9" fill="#FFB45C" filter="url(#tl-blur)"/>
+<circle class="corner" cx="-60" cy="-60" r="2.5" fill="#FFFFFF"/>
+<circle class="corner" cx="60" cy="-60" r="9" fill="#FFB45C" filter="url(#tl-blur)"/>
+<circle class="corner" cx="60" cy="-60" r="2.5" fill="#FFFFFF"/>
+<circle class="corner" cx="-60" cy="60" r="9" fill="#FFB45C" filter="url(#tl-blur)"/>
+<circle class="corner" cx="-60" cy="60" r="2.5" fill="#FFFFFF"/>
+<circle class="corner" cx="60" cy="60" r="9" fill="#FFB45C" filter="url(#tl-blur)"/>
+<circle class="corner" cx="60" cy="60" r="2.5" fill="#FFFFFF"/>
+<g fill="none" stroke="#EEF4FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#tl-soft)" style="color:#FFB45C"><rect x="-27" y="-19" width="54" height="38" rx="6"/><path d="M-25 -15 L0 5 L25 -15"/></g>
+<text y="102" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-size="24" font-weight="600" letter-spacing="1.5" fill="#FFB45C">Courriels</text>
+</g></g>
+<g class="t3" transform="translate(118,540)"><g class="bob">
+<rect x="-68" y="-68" width="136" height="136" rx="20" fill="#FFB45C" opacity=".10" filter="url(#tl-blur)"/>
+<rect x="-68" y="-68" width="136" height="136" rx="20" fill="url(#tl-glass)" stroke="#FFB45C" stroke-opacity=".75" stroke-width="2"/>
+<rect x="-62" y="-62" width="124" height="124" rx="15" fill="none" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="1.5"/>
+<circle class="corner" cx="-60" cy="-60" r="9" fill="#FFB45C" filter="url(#tl-blur)"/>
+<circle class="corner" cx="-60" cy="-60" r="2.5" fill="#FFFFFF"/>
+<circle class="corner" cx="60" cy="-60" r="9" fill="#FFB45C" filter="url(#tl-blur)"/>
+<circle class="corner" cx="60" cy="-60" r="2.5" fill="#FFFFFF"/>
+<circle class="corner" cx="-60" cy="60" r="9" fill="#FFB45C" filter="url(#tl-blur)"/>
+<circle class="corner" cx="-60" cy="60" r="2.5" fill="#FFFFFF"/>
+<circle class="corner" cx="60" cy="60" r="9" fill="#FFB45C" filter="url(#tl-blur)"/>
+<circle class="corner" cx="60" cy="60" r="2.5" fill="#FFFFFF"/>
+<g fill="none" stroke="#EEF4FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#tl-soft)" style="color:#FFB45C"><rect x="-25" y="-25" width="13" height="13" rx="3"/><path d="M-22 -19 l3 3 l6 -7" stroke-width="3"/><rect x="-25" y="-6" width="13" height="13" rx="3"/><rect x="-25" y="13" width="13" height="13" rx="3"/><path d="M-4 -18 H25 M-4 1 H25 M-4 20 H16"/></g>
+<text y="102" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-size="24" font-weight="600" letter-spacing="1.5" fill="#FFB45C">Tâches</text>
+</g></g>
+<g class="t4" transform="translate(882,540)"><g class="bob">
+<rect x="-68" y="-68" width="136" height="136" rx="20" fill="#7CCBFF" opacity=".10" filter="url(#tl-blur)"/>
+<rect x="-68" y="-68" width="136" height="136" rx="20" fill="url(#tl-glass)" stroke="#7CCBFF" stroke-opacity=".75" stroke-width="2"/>
+<rect x="-62" y="-62" width="124" height="124" rx="15" fill="none" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="1.5"/>
+<circle class="corner" cx="-60" cy="-60" r="9" fill="#7CCBFF" filter="url(#tl-blur)"/>
+<circle class="corner" cx="-60" cy="-60" r="2.5" fill="#FFFFFF"/>
+<circle class="corner" cx="60" cy="-60" r="9" fill="#7CCBFF" filter="url(#tl-blur)"/>
+<circle class="corner" cx="60" cy="-60" r="2.5" fill="#FFFFFF"/>
+<circle class="corner" cx="-60" cy="60" r="9" fill="#7CCBFF" filter="url(#tl-blur)"/>
+<circle class="corner" cx="-60" cy="60" r="2.5" fill="#FFFFFF"/>
+<circle class="corner" cx="60" cy="60" r="9" fill="#7CCBFF" filter="url(#tl-blur)"/>
+<circle class="corner" cx="60" cy="60" r="2.5" fill="#FFFFFF"/>
+<g fill="none" stroke="#EEF4FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#tl-soft)" style="color:#7CCBFF"><circle cx="-7" cy="-8" r="11"/><path d="M-7 -28 v5 M-27 -8 h5 M-21 -22 l3.5 3.5 M7 -22 l-3.5 3.5"/><path d="M-14 22 H18 a11 11 0 0 0 0 -22 a14 14 0 0 0 -27 4 a9 9 0 0 0 -5 18 z" fill="#0B1424"/></g>
+<text y="102" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-size="24" font-weight="600" letter-spacing="1.5" fill="#7CCBFF">Météo</text>
+</g></g>
 </svg>
       </div>
       <div class="core-label">
@@ -356,10 +407,10 @@
      STATE — idle | listening | thinking | speaking
      ========================================================= */
   const COLORS = {
-    idle:      [255, 107, 234],
-    listening: [62, 230, 200],
-    thinking:  [122, 162, 255],
-    speaking:  [255, 200, 87],
+    idle:      [110, 200, 255],
+    listening: [100, 255, 210],
+    thinking:  [175, 155, 255],
+    speaking:  [255, 186, 105],
   };
   const LABELS = { idle: "En veille", listening: "J'écoute…", thinking: "Je réfléchis…", speaking: "Croquette parle" };
   let state = "idle";
@@ -390,180 +441,316 @@
   window.addEventListener("resize", resize);
   resize();
 
-  // points on a sphere (fibonacci spiral)
-  const N = 520;
-  const pts = [];
-  for (let i = 0; i < N; i++) {
-    const y = 1 - (i / (N - 1)) * 2;
-    const r = Math.sqrt(1 - y * y);
-    const th = i * Math.PI * (3 - Math.sqrt(5));
-    pts.push({ x: Math.cos(th) * r, y, z: Math.sin(th) * r, seed: Math.random() * 6.28 });
-  }
-
   let col = [...COLORS.idle];
   let t0 = performance.now();
 
   function rgba(c, a) { return `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`; }
-
-  // floating sparks rising from the platform (like the QG's)
-  const sparks = Array.from({ length: 26 }, () => ({ x: Math.random() * 2 - 1, p: Math.random(), s: 0.15 + Math.random() * 0.35 }));
   const REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---- Croquette's holographic body, drawn in a 1000×1000 space ----
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const HX = 500, HY = 248, HRX = 72, HRY = 92;   // head
+  const FLOOR = 700, VPY = 560;                    // horizon + vanishing point of the floor
+  const toFloor = (x, y) => HX + (x - HX) * (y - VPY) / (FLOOR - VPY);
+
+  // circuit traces inside the head (little right-angle / 45° walks)
+  const headTraces = [];
+  const inHead = (x, y) => ((x - HX) / (HRX - 16)) ** 2 + ((y - HY + 4) / (HRY - 14)) ** 2 < 1 && y < 236;
+  const starts = [];
+  for (let n = 0; starts.length < 11 && n < 900; n++) {       // left half, then mirrored: looks designed
+    const x = HX - 8 - rnd() * 50, y = 172 + rnd() * 56;
+    if (!inHead(x, y) || starts.some(([a, b]) => Math.hypot(a - x, b - y) < 14)) continue;
+    starts.push([x, y]);
+  }
+  for (let [x, y] of starts) {
+    const pts = [[x, y]];
+    const dirs = [[0, 1], [-1, 0], [-1, 1], [0, -1], [-1, -1]];
+    let dir = dirs[(rnd() * dirs.length) | 0];
+    for (let s = 0; s < 2 + (rnd() * 2 | 0); s++) {
+      const L = 10 + rnd() * 10, nx = x + dir[0] * L, ny = y + dir[1] * L;
+      if (!inHead(nx, ny) || nx > HX - 6) { dir = dirs[(rnd() * dirs.length) | 0]; continue; }
+      x = nx; y = ny; pts.push([x, y]);
+      dir = dirs[(rnd() * dirs.length) | 0];
+    }
+    if (pts.length < 2) continue;
+    const warm = rnd() < 0.3;
+    headTraces.push({ pts, warm });
+    headTraces.push({ pts: pts.map(([a, b]) => [2 * HX - a, b]), warm });
+  }
+
+  // circuit traces down the chest that run out onto the floor
+  const bodyTraces = [];
+  const xs = [366, 386, 404, 422, 440, 458, 476, 490, 510, 524, 542, 560, 578, 596, 614, 634];
+  for (const x of xs) {
+    const d = Math.abs(x - HX);
+    const y0 = 470 + d * 0.05 + rnd() * 80 - (d < 30 ? 0 : 0);
+    const pts = [[x, y0]];
+    if (d > 20 && rnd() < 0.5) {               // a little 45° jog toward the middle
+      const j = Math.sign(HX - x) * 10, y1 = y0 + 18 + rnd() * 20;
+      pts.push([x, y1], [x + j, y1 + 10]);
+      pts.push([x + j, FLOOR]);
+    } else pts.push([x, FLOOR]);
+    const fx = pts[pts.length - 1][0];
+    pts.push([toFloor(fx, 1000), 1000]);
+    bodyTraces.push({ pts, warm: rnd() < 0.35, p: rnd(), sp: 0.6 + rnd() * 0.7 });
+  }
+  // shoulder branches into the arms
+  bodyTraces.push({ pts: [[392, 486], [348, 530], [348, FLOOR], [toFloor(348, 1000), 1000]], warm: false, p: .2, sp: .8 });
+  bodyTraces.push({ pts: [[608, 486], [652, 530], [652, FLOOR], [toFloor(652, 1000), 1000]], warm: false, p: .7, sp: .8 });
+  bodyTraces.push({ pts: [[372, 470], [322, 520], [322, FLOOR], [toFloor(322, 1000), 1000]], warm: true, p: .5, sp: .7 });
+  bodyTraces.push({ pts: [[628, 470], [678, 520], [678, FLOOR], [toFloor(678, 1000), 1000]], warm: true, p: .1, sp: .7 });
+
+  // links from the four floating tiles to Croquette (data flowing in)
+  const links = [
+    { pts: [[186, 250], [244, 250], [244, 452], [340, 452]], c: [124, 203, 255], p: 0 },
+    { pts: [[814, 250], [756, 250], [756, 452], [660, 452]], c: [255, 180, 92], p: .5 },
+    { pts: [[186, 540], [236, 540], [236, 610], [300, 610]], c: [255, 180, 92], p: .25 },
+    { pts: [[814, 540], [764, 540], [764, 610], [700, 610]], c: [124, 203, 255], p: .75 },
+  ];
+  // light falling from each tile to the floor
+  const drops = [[118, 356, 470, [124, 203, 255]], [882, 356, 470, [255, 180, 92]], [118, 650, FLOOR, [255, 180, 92]], [882, 650, FLOOR, [124, 203, 255]]];
+
+  const nodes = [[392, 486, 1], [608, 486, 1], [446, 560, 0], [554, 560, 0], [372, 470, 0], [628, 470, 0]];
+  const dust = Array.from({ length: 34 }, () => ({ x: rnd() * 1000, y: rnd() * 700, s: 4 + rnd() * 10, a: .15 + rnd() * .35 }));
+
+  function polyLen(pts) { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; }
+  function polyAt(pts, f) {
+    let goal = polyLen(pts) * f;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (goal <= l) return [a[0] + (b[0] - a[0]) * goal / l, a[1] + (b[1] - a[1]) * goal / l];
+      goal -= l;
+    }
+    return pts[pts.length - 1];
+  }
+  for (const tr of bodyTraces) tr.L = polyLen(tr.pts);
+  function strokePoly(pts) { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke(); }
+  function glowDot(x, y, r, c, a) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, rgba([255, 255, 255], a)); g.addColorStop(0.25, rgba(c, a * 0.9)); g.addColorStop(1, rgba(c, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  function glowEllipse(x, y, rx, ry, c, a) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(1, ry / rx);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+    g.addColorStop(0, rgba(c, a)); g.addColorStop(1, rgba(c, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+  function bodyPath() {          // shoulders + arms, open at the bottom
+    ctx.beginPath();
+    ctx.moveTo(286, FLOOR);
+    ctx.lineTo(292, 540);
+    ctx.bezierCurveTo(296, 470, 330, 448, 372, 438);
+    ctx.bezierCurveTo(420, 428, 462, 420, 470, 396);
+    ctx.lineTo(530, 396);
+    ctx.bezierCurveTo(538, 420, 580, 428, 628, 438);
+    ctx.bezierCurveTo(670, 448, 704, 470, 708, 540);
+    ctx.lineTo(714, FLOOR);
+  }
+  function headPath() {
+    ctx.beginPath();
+    ctx.moveTo(HX, HY - HRY);
+    ctx.bezierCurveTo(HX + 46, HY - HRY, HX + HRX + 2, HY - 52, HX + HRX, HY - 2);
+    ctx.bezierCurveTo(HX + HRX - 2, HY + 44, HX + 46, HY + 84, HX, HY + 96);
+    ctx.bezierCurveTo(HX - 46, HY + 84, HX - HRX + 2, HY + 44, HX - HRX, HY - 2);
+    ctx.bezierCurveTo(HX - HRX - 2, HY - 52, HX - 46, HY - HRY, HX, HY - HRY);
+    ctx.closePath();
+  }
+  const AMBER = [255, 180, 92], ICE = [124, 203, 255];
+  let lastT = 0, blinkAt = 3;
 
   function draw(now) {
     const t = REDUCED ? 0 : (now - t0) / 1000;
+    const dt = Math.min(0.05, Math.max(0, t - lastT)); lastT = t;
     const tc = COLORS[state];
     for (let i = 0; i < 3; i++) col[i] += (tc[i] - col[i]) * 0.06;
 
     if (state === "idle") targetLevel = 0.1 + Math.sin(t * 1.3) * 0.05;
-    if (state === "thinking") targetLevel = 0.25 + Math.sin(t * 6) * 0.1;
+    if (state === "thinking") targetLevel = 0.3 + Math.sin(t * 6) * 0.1;
     if (state === "speaking") {
       speakBoost *= 0.9;
       targetLevel = 0.35 + speakBoost + Math.abs(Math.sin(t * 9) * Math.sin(t * 3.7)) * 0.3;
     }
     level += (targetLevel - level) * 0.15;
 
-    const S = W * DPR, c = S / 2;
+    const S = W * DPR, k = S / 1000;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, S, S);
+    ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.lineCap = "round"; ctx.lineJoin = "round";
+    const bob = Math.sin(t * 0.9) * 4;
 
-    // ---- isometric neon platform (the "carré")
-    const px = c, py = S * 0.72, hw = S * 0.29, hh = S * 0.145, depth = S * 0.03;
-    const P = (u, v) => [px + (u - v) * hw, py + (u + v - 1) * hh]; // u,v in 0..1 across the square
-    // wide floor grid (the QG room)
-    ctx.save();
-    ctx.strokeStyle = "rgba(123,60,255,0.12)"; ctx.lineWidth = 1 * DPR;
-    const Q = (u, v) => [px + (u - v) * hw, py + (u + v - 1) * hh];
-    for (let k = -6; k <= 7; k++) {
-      ctx.beginPath(); ctx.moveTo(...Q(k / 4, -1.6)); ctx.lineTo(...Q(k / 4, 2.6)); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(...Q(-1.6, k / 4)); ctx.lineTo(...Q(2.6, k / 4)); ctx.stroke();
+    // ---- back light + faint grid walls
+    glowEllipse(HX, 330, 420, 380, col, 0.16 + level * 0.12);
+    glowEllipse(80, 760, 260, 200, AMBER, 0.10);
+    ctx.lineWidth = 1;
+    const wall = ctx.createLinearGradient(0, 0, 1000, 0);
+    wall.addColorStop(0, "rgba(150,190,255,0.10)"); wall.addColorStop(0.3, "rgba(150,190,255,0)");
+    wall.addColorStop(0.7, "rgba(150,190,255,0)"); wall.addColorStop(1, "rgba(150,190,255,0.10)");
+    ctx.strokeStyle = wall; ctx.beginPath();
+    for (let x = 10; x < 1000; x += 36) { ctx.moveTo(x, 60); ctx.lineTo(x, FLOOR); }
+    for (let y = 60; y < FLOOR; y += 36) { ctx.moveTo(0, y); ctx.lineTo(1000, y); }
+    ctx.stroke();
+
+    // ---- reflective floor
+    const fl = ctx.createLinearGradient(0, FLOOR, 0, 1000);
+    fl.addColorStop(0, "rgba(16,28,52,0.85)"); fl.addColorStop(1, "rgba(4,6,12,0.2)");
+    ctx.fillStyle = fl; ctx.fillRect(0, FLOOR, 1000, 300);
+    ctx.lineWidth = 1.2;
+    for (let j = -14; j <= 14; j++) {
+      const hx = HX + j * 44;
+      ctx.strokeStyle = `rgba(140,185,255,${0.16 - Math.abs(j) * 0.006})`;
+      ctx.beginPath(); ctx.moveTo(hx, FLOOR); ctx.lineTo(toFloor(hx, 1000), 1000); ctx.stroke();
     }
+    for (let j = 1; j <= 9; j++) {
+      const y = FLOOR + 300 * (j / 9) ** 1.7;
+      ctx.strokeStyle = `rgba(140,185,255,${0.05 + j * 0.012})`;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1000, y); ctx.stroke();
+    }
+    // horizon glow line
+    const hz = ctx.createLinearGradient(0, 0, 1000, 0);
+    hz.addColorStop(0, "rgba(140,185,255,0)"); hz.addColorStop(0.5, rgba(col, 0.55)); hz.addColorStop(1, "rgba(140,185,255,0)");
+    ctx.strokeStyle = hz; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, FLOOR); ctx.lineTo(1000, FLOOR); ctx.stroke();
+    // reflections on the floor
+    glowEllipse(HX, 800, 170, 120, col, 0.16 + level * 0.14);
+    for (const [x, , , c] of drops) glowEllipse(x, 780, 30, 110, c, 0.16);
+
+    // ---- light dropping from the tiles + links into Croquette
+    for (const [x, y0, y1, c] of drops) {
+      ctx.strokeStyle = rgba(c, 0.18); ctx.lineWidth = 7; strokePoly([[x, y0], [x, y1]]);
+      ctx.strokeStyle = rgba(c, 0.8); ctx.lineWidth = 1.8; strokePoly([[x, y0], [x, y1]]);
+      if (y1 === FLOOR) glowDot(x, y1, 22, c, 0.9);
+    }
+    const lsp = 0.25 + level * 0.9;
+    for (const ln of links) {
+      ctx.strokeStyle = rgba(ln.c, 0.16); ctx.lineWidth = 7; strokePoly(ln.pts);
+      ctx.strokeStyle = rgba(ln.c, 0.75); ctx.lineWidth = 1.8; strokePoly(ln.pts);
+      for (const p of ln.pts.slice(1, -1)) glowDot(p[0], p[1], 9, ln.c, 0.8);
+      if (!REDUCED) ln.p = (ln.p + dt * lsp) % 1;
+      const [x, y] = polyAt(ln.pts, ln.p);
+      glowDot(x, y, 16, ln.c, 0.95);
+      const e = ln.pts[ln.pts.length - 1];
+      glowDot(e[0], e[1], 14, ln.c, 0.7 + level * 0.3);
+    }
+
+    ctx.save(); ctx.translate(0, bob);
+
+    // ---- body (glass shoulders)
+    bodyPath();
+    const bf = ctx.createLinearGradient(0, 400, 0, FLOOR);
+    bf.addColorStop(0, "rgba(70,105,160,0.55)"); bf.addColorStop(0.55, "rgba(25,42,72,0.45)"); bf.addColorStop(1, "rgba(10,18,34,0)");
+    ctx.fillStyle = bf; ctx.fill();
+    const rim = ctx.createLinearGradient(0, 400, 0, FLOOR);
+    rim.addColorStop(0, rgba(col, 0.95)); rim.addColorStop(0.7, rgba(col, 0.35)); rim.addColorStop(1, rgba(col, 0));
+    ctx.strokeStyle = rim;
+    ctx.globalAlpha = 0.25; ctx.lineWidth = 12; ctx.stroke();
+    ctx.globalAlpha = 1; ctx.lineWidth = 2.4; ctx.stroke();
+
+    // neck
+    ctx.beginPath(); ctx.moveTo(474, 318); ctx.lineTo(470, 400); ctx.lineTo(530, 400); ctx.lineTo(526, 318); ctx.closePath();
+    const nf = ctx.createLinearGradient(0, 318, 0, 400);
+    nf.addColorStop(0, "rgba(60,95,150,0.35)"); nf.addColorStop(1, "rgba(70,105,160,0.55)");
+    ctx.fillStyle = nf; ctx.fill();
+    ctx.strokeStyle = rgba(col, 0.55); ctx.lineWidth = 1.4;
+    for (let x = 482; x <= 518; x += 9) strokePoly([[x, 336], [x, 404]]);
+
+    // chest + floor circuit traces
+    const tsp = 0.12 + level * 0.5;
+    for (const tr of bodyTraces) {
+      const c = tr.warm ? AMBER : col;
+      ctx.strokeStyle = rgba(c, 0.14); ctx.lineWidth = 6; strokePoly(tr.pts);
+      ctx.strokeStyle = rgba(c, 0.7); ctx.lineWidth = 1.6; strokePoly(tr.pts);
+      glowDot(tr.pts[0][0], tr.pts[0][1], 9, c, 0.95);
+      if (!REDUCED) tr.p = (tr.p + dt * tsp * tr.sp) % 1;
+      const [x, y] = polyAt(tr.pts, tr.p);
+      glowDot(x, y, y > FLOOR ? 10 + (y - FLOOR) * 0.04 : 10, c, 0.9 * (1 - Math.max(0, y - FLOOR) / 330));
+    }
+    // fade the traces into the floor
+    const ff = ctx.createLinearGradient(0, FLOOR + 40, 0, 1000);
+    ff.addColorStop(0, "rgba(4,6,12,0)"); ff.addColorStop(1, "rgba(4,6,12,0.85)");
+    ctx.fillStyle = ff; ctx.fillRect(0, FLOOR + 40, 1000, 300);
+
+    // glowing nodes on the shoulders
+    for (const [x, y, big] of nodes) {
+      const c = big ? ICE : AMBER, r = big ? 13 : 10;
+      glowDot(x, y, r * 2.6, c, 0.55 + level * 0.4);
+      ctx.strokeStyle = rgba(c, 0.95); ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // core diamond on the chest, pulses with the voice
+    const cy = 520, cs = 30 + level * 6;
+    glowDot(HX, cy, 70 + level * 70, col, 0.35 + level * 0.4);
+    ctx.save(); ctx.translate(HX, cy); ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = "rgba(8,14,28,0.85)"; ctx.fillRect(-cs / 2, -cs / 2, cs, cs);
+    ctx.strokeStyle = rgba(col, 0.3); ctx.lineWidth = 9; ctx.strokeRect(-cs / 2, -cs / 2, cs, cs);
+    ctx.strokeStyle = rgba(col, 1); ctx.lineWidth = 2.4; ctx.strokeRect(-cs / 2, -cs / 2, cs, cs);
     ctx.restore();
-    // data flowing from each robot's desk to Croquette
-    const desks = [[0.13, 0.57, "#3EE6C8"], [0.87, 0.57, "#FF6BEA"], [0.205, 0.87, "#FFC857"], [0.795, 0.87, "#7AA2FF"]];
-    ctx.save();
-    ctx.lineWidth = 3 * DPR; ctx.setLineDash([5 * DPR, 10 * DPR]); ctx.lineDashOffset = -t * 30 * DPR;
-    for (const [dx, dy, dc] of desks) {
-      ctx.strokeStyle = dc; ctx.globalAlpha = 0.75;
-      ctx.beginPath(); ctx.moveTo(dx * S, dy * S); ctx.lineTo(px, py); ctx.stroke();
+    ctx.fillStyle = rgba(col, 1); ctx.font = "700 24px 'Space Grotesk', Inter, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("C", HX, cy + 1);
+
+    // ---- head
+    // ears
+    for (const sx of [-1, 1]) {
+      ctx.beginPath(); ctx.ellipse(HX + sx * (HRX - 2), HY + 14, 9, 19, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(120,155,205,0.35)"; ctx.fill();
+      ctx.strokeStyle = rgba(col, 0.5); ctx.lineWidth = 1.4; ctx.stroke();
     }
-    ctx.restore();
-    // side faces
-    ctx.fillStyle = "#1C0B45";
-    ctx.beginPath(); ctx.moveTo(...P(0, 1)); ctx.lineTo(...P(1, 1)); ctx.lineTo(P(1, 1)[0], P(1, 1)[1] + depth); ctx.lineTo(P(0, 1)[0], P(0, 1)[1] + depth); ctx.fill();
-    ctx.fillStyle = "#2A1060";
-    ctx.beginPath(); ctx.moveTo(...P(1, 1)); ctx.lineTo(...P(1, 0)); ctx.lineTo(P(1, 0)[0], P(1, 0)[1] + depth); ctx.lineTo(P(1, 1)[0], P(1, 1)[1] + depth); ctx.fill();
-    // top face
-    ctx.fillStyle = "#170839";
-    ctx.beginPath(); ctx.moveTo(...P(0, 0)); ctx.lineTo(...P(1, 0)); ctx.lineTo(...P(1, 1)); ctx.lineTo(...P(0, 1)); ctx.closePath(); ctx.fill();
-    // grid
-    ctx.strokeStyle = "rgba(123,60,255,0.28)"; ctx.lineWidth = 1 * DPR;
-    for (let k = 1; k < 8; k++) {
-      const f = k / 8;
-      ctx.beginPath(); ctx.moveTo(...P(f, 0)); ctx.lineTo(...P(f, 1)); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(...P(0, f)); ctx.lineTo(...P(1, f)); ctx.stroke();
+    headPath();
+    const hf = ctx.createRadialGradient(HX - 16, HY + 10, 8, HX, HY, HRY + 10);
+    hf.addColorStop(0, "rgba(225,236,255,0.42)"); hf.addColorStop(0.6, "rgba(130,165,215,0.30)"); hf.addColorStop(1, "rgba(50,85,140,0.35)");
+    ctx.fillStyle = hf; ctx.fill();
+    ctx.strokeStyle = rgba(col, 0.25); ctx.lineWidth = 12; ctx.stroke();
+    ctx.strokeStyle = rgba(col, 0.95); ctx.lineWidth = 2.4; ctx.stroke();
+    // circuits on the skull
+    for (const tr of headTraces) {
+      const c = tr.warm ? AMBER : col;
+      ctx.strokeStyle = rgba(c, 0.75); ctx.lineWidth = 1.6; strokePoly(tr.pts);
+      const e = tr.pts[tr.pts.length - 1];
+      glowDot(e[0], e[1], 7, c, 0.6 + level * 0.4);
+      ctx.strokeStyle = rgba(c, 0.95); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(e[0], e[1], 3, 0, Math.PI * 2); ctx.stroke();
     }
-    // neon edge
-    ctx.save();
-    ctx.shadowColor = "#FF6BEA"; ctx.shadowBlur = 18 * DPR;
-    ctx.strokeStyle = "#FF6BEA"; ctx.lineWidth = 3 * DPR;
-    ctx.beginPath(); ctx.moveTo(...P(0, 0)); ctx.lineTo(...P(1, 0)); ctx.lineTo(...P(1, 1)); ctx.lineTo(...P(0, 1)); ctx.closePath(); ctx.stroke();
-    ctx.restore();
-    // spinning dashed ring on the platform (the "rond")
-    ctx.save();
-    ctx.strokeStyle = rgba(col, 0.8); ctx.lineWidth = 3 * DPR;
-    ctx.setLineDash([16 * DPR, 20 * DPR]); ctx.lineDashOffset = -t * 40 * DPR;
-    ctx.beginPath(); ctx.ellipse(px, py, hw * 0.62, hh * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.setLineDash([3 * DPR, 9 * DPR]); ctx.lineDashOffset = t * 25 * DPR; ctx.globalAlpha = 0.5;
-    ctx.beginPath(); ctx.ellipse(px, py, hw * 0.8, hh * 0.8, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.restore();
-
-    // ---- orb position
-    const ox = c, oy = S * 0.4 + Math.sin(t * 1.1) * S * 0.008, R = S * 0.16;
-
-    // beam from the platform up to the orb
-    const bg = ctx.createLinearGradient(0, py, 0, oy);
-    bg.addColorStop(0, rgba(col, 0.22 + level * 0.2)); bg.addColorStop(0.8, rgba(col, 0));
-    ctx.fillStyle = bg;
-    ctx.beginPath(); ctx.moveTo(px - hw * 0.28, py); ctx.lineTo(px + hw * 0.28, py); ctx.lineTo(ox + R * 0.55, oy + R * 0.6); ctx.lineTo(ox - R * 0.55, oy + R * 0.6); ctx.closePath(); ctx.fill();
-
-    // sparks
-    for (const k of sparks) {
-      if (!REDUCED) k.p += 0.002 + k.s * 0.004 + level * 0.004;
-      if (k.p > 1) { k.p = 0; k.x = Math.random() * 2 - 1; }
-      const sx = px + k.x * hw * 0.3, sy = py - k.p * (py - oy) * 1.1;
-      ctx.fillStyle = k.x > 0.6 ? "rgba(255,209,102," + (1 - k.p) + ")" : "rgba(255,209,250," + (1 - k.p) * 0.9 + ")";
-      ctx.fillRect(sx, sy, 2.4 * DPR, 2.4 * DPR);
+    // a little glowing gem on the forehead
+    glowDot(HX, 214, 16 + level * 10, AMBER, 0.85);
+    // eyes (blink now and then)
+    if (t > blinkAt + 0.16) blinkAt = t + 2.5 + Math.random() * 3.5;
+    const open = t > blinkAt && t < blinkAt + 0.16 ? 0.15 : 1;
+    for (const sx of [-1, 1]) {
+      const ex = HX + sx * 28, ey = HY + 14;
+      glowDot(ex, ey, 22 + level * 10, col, 0.55 + level * 0.3);
+      ctx.fillStyle = "rgba(240,250,255,1)";
+      ctx.beginPath(); ctx.ellipse(ex, ey, 11, 5.5 * open, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = rgba(col, 1);
+      ctx.beginPath(); ctx.ellipse(ex, ey, 5, 4.6 * open, 0, 0, Math.PI * 2); ctx.fill();
     }
-
-    // outer glow
-    const g = ctx.createRadialGradient(ox, oy, R * 0.4, ox, oy, R * 2.3);
-    g.addColorStop(0, rgba(col, 0.35 + level * 0.25)); g.addColorStop(0.5, rgba(col, 0.07)); g.addColorStop(1, rgba(col, 0));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ox, oy, R * 2.3, 0, Math.PI * 2); ctx.fill();
-
-    // wave radius function: round waves travelling around the ball
-    const amp = 0.025 + level * 0.14;
-    const wave = (th, i, base) => base * (1 + amp * (i ? 1 : 0.35) * (
-      0.55 * Math.sin(3 * th + t * 1.4 + i * 0.9) +
-      0.30 * Math.sin(5 * th - t * 2.1 + i * 1.7) +
-      0.15 * Math.sin(9 * th + t * 3.3 + i * 2.3)));
-    const blob = (i, base) => {
-      ctx.beginPath();
-      for (let k = 0; k <= 120; k++) {
-        const th = (k / 120) * Math.PI * 2, r = wave(th, i, base);
-        const x = ox + Math.cos(th) * r, y = oy + Math.sin(th) * r;
-        k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-      }
-      ctx.closePath();
-    };
-
-    // wave rings around the ball
-    const ringCols = [[255, 107, 234], [180, 156, 255], [62, 230, 200], [122, 162, 255], [255, 209, 102]];
-    for (let i = 6; i >= 1; i--) {
-      const rc = ringCols[i % ringCols.length];
-      const mix = [0, 1, 2].map((j) => rc[j] * 0.55 + col[j] * 0.45);
-      ctx.save();
-      ctx.shadowColor = rgba(mix, 0.9); ctx.shadowBlur = 10 * DPR;
-      ctx.strokeStyle = rgba(mix, 0.75 - i * 0.09);
-      ctx.lineWidth = (2.2 - i * 0.18) * DPR;
-      blob(i, R * (1.04 + i * 0.075 + level * 0.06 * i));
-      ctx.stroke();
-      ctx.restore();
+    // mouth: a soft line that ripples while she talks
+    ctx.strokeStyle = rgba(col, 0.55 + level * 0.4); ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    const ma = state === "speaking" ? level * 7 : state === "listening" ? 1.5 : 0.6;
+    for (let x = -16; x <= 16; x += 2) {
+      const y = HY + 58 + Math.sin(x * 0.45 + t * 14) * ma * Math.cos(x / 16 * 1.57) + (x / 16) ** 2 * -2;
+      x === -16 ? ctx.moveTo(HX + x, y) : ctx.lineTo(HX + x, y);
     }
-
-    // the ball itself
-    ctx.save();
-    blob(0, R * (0.98 + level * 0.05));
-    const body = ctx.createRadialGradient(ox - R * 0.35, oy - R * 0.4, R * 0.05, ox, oy, R * 1.05);
-    body.addColorStop(0, "rgba(255,255,255,0.95)");
-    body.addColorStop(0.25, rgba(col, 0.95));
-    body.addColorStop(0.7, "#3A2088");
-    body.addColorStop(1, "#140934");
-    ctx.fillStyle = body;
-    ctx.shadowColor = rgba(col, 0.9); ctx.shadowBlur = 30 * DPR;
-    ctx.fill();
-    ctx.clip();
-    // inner flowing waves (gives the ball depth)
-    ctx.shadowBlur = 0;
-    for (let k = 0; k < 7; k++) {
-      const yy = oy - R + (k + 0.5) * (2 * R / 7);
-      ctx.strokeStyle = k % 2 ? "rgba(62,230,200,0.35)" : "rgba(255,209,250,0.35)";
-      ctx.lineWidth = 1.6 * DPR;
-      ctx.beginPath();
-      for (let x = -R; x <= R; x += R / 30) {
-        const y = yy + Math.sin(x / R * 4 + t * 2 + k) * R * (0.04 + level * 0.12) * Math.cos(x / R * 1.5);
-        x === -R ? ctx.moveTo(ox + x, y) : ctx.lineTo(ox + x, y);
-      }
-      ctx.stroke();
-    }
+    ctx.stroke();
     ctx.restore();
 
-    // bright core + highlight
-    const cr = R * (0.28 + level * 0.25);
-    const g2 = ctx.createRadialGradient(ox, oy, 0, ox, oy, cr);
-    g2.addColorStop(0, "rgba(255,255,255,0.9)"); g2.addColorStop(1, rgba(col, 0));
-    ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(ox, oy, cr, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,0.55)";
-    ctx.beginPath(); ctx.ellipse(ox - R * 0.38, oy - R * 0.48, R * 0.18, R * 0.09, -0.6, 0, Math.PI * 2); ctx.fill();
+    // ---- floating dust
+    for (const d of dust) {
+      if (!REDUCED) { d.y -= dt * d.s; if (d.y < 40) { d.y = 690; d.x = rnd() * 1000; } }
+      ctx.fillStyle = `rgba(200,225,255,${d.a * Math.min(1, (690 - d.y) / 80)})`;
+      ctx.fillRect(d.x, d.y, 2, 2);
+    }
+
+    // soften the edges so the scene melts into the card
+    ctx.globalCompositeOperation = "destination-in";
+    const mx = ctx.createLinearGradient(0, 0, 1000, 0);
+    mx.addColorStop(0, "rgba(0,0,0,0)"); mx.addColorStop(0.07, "#000"); mx.addColorStop(0.93, "#000"); mx.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = mx; ctx.fillRect(0, 0, 1000, 1000);
+    const my = ctx.createLinearGradient(0, 0, 0, 1000);
+    my.addColorStop(0, "rgba(0,0,0,0)"); my.addColorStop(0.08, "#000"); my.addColorStop(0.88, "#000"); my.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = my; ctx.fillRect(0, 0, 1000, 1000);
+    ctx.globalCompositeOperation = "source-over";
 
     requestAnimationFrame(draw);
   }

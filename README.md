@@ -1,6 +1,6 @@
 # Croquette
 
-Assistante personnelle de Louis. Première version : une page web (`index.html`) avec une sphère animée au centre qui réagit quand Croquette écoute ou parle, un micro, et un tableau de bord (agenda, tâches, résumé du matin, courriels, projets).
+Assistante personnelle de Louis. Première version : une page web (`index.html`) avec Croquette au centre (une silhouette lumineuse faite de circuits, entourée de panneaux en verre) qui réagit quand elle écoute ou parle, un micro, et un tableau de bord (agenda, tâches, résumé du matin, courriels, projets).
 
 Ouvrir `index.html` dans Chrome ou Edge pour essayer. Le micro demande une adresse https (ou un fichier local) pour fonctionner.
 
