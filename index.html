@@ -696,7 +696,7 @@
   /* ---------- premium voice (ElevenLabs) through a relay ----------
      TTS_URL is the address of the relay's /voix route (see relais/croquette.js). It is public:
      the ElevenLabs key stays secret inside the relay. Empty = use the phone's own voice. */
-  const TTS_URL = "https://croquette.shortcliptest.workers.dev/voix";
+  const TTS_URL = "";
   let ttsCtx = null, ttsSrc = null;
   function unlockAudio() {
     if (!TTS_URL) return;
