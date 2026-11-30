@@ -879,7 +879,7 @@
   /* ---------- real AI (Claude) through the relay's /cerveau route ----------
      AI_URL is public: the Claude key stays secret inside the relay (relais/croquette.js).
      Local commands above (tasks, agenda, city…) always go first; everything else comes here. */
-  const AI_URL = "";
+  const AI_URL = "https://croquette.shortcliptest.workers.dev/cerveau";
   const aiHist = [];
   function askAI(raw) {
     if (!AI_URL) return "Je ne sais pas encore répondre à ça. Mon vrai cerveau d'IA sera branché lors de ta session sur l'ordi. En attendant, je connais l'heure, la météo, ton agenda, tes tâches et ta journée.";
